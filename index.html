@@ -3,25 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Timeline commesse</title>
+<title>Timeline commesse · v2</title>
 <style>
-:root{color-scheme:light;--bg:#f4f6fa;--surface:#fff;--ink:#17283b;--muted:#607187;--line:#dce4ec;--soft:#eef3f8;--blue:#2768c9;--orange:#b9570b;--green:#16784e;--today:#b62a67;--label-width:245px}
+:root{color-scheme:light;--bg:#f4f6fa;--surface:#fff;--ink:#17283b;--muted:#607187;--line:#dce4ec;--soft:#eef3f8;--blue:#2768c9;--orange:#b9570b;--green:#16784e;--purple:#7936bc;--today:#b62a67;--label-width:245px}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:var(--ink);background:var(--bg);font:14px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #65a2fa;outline-offset:2px}a{color:inherit}h1,h2,p{margin:0}button{border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-weight:650;min-height:38px;padding:8px 13px}button:hover{background:var(--soft)}button:disabled{opacity:.55;cursor:not-allowed}
 main{max-width:1800px;margin:auto;padding:28px 30px 36px}.header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px}.title{font-size:clamp(24px,3vw,34px);line-height:1.15;letter-spacing:-.7px;font-weight:780}.subtitle{color:var(--muted);margin-top:7px}.demo{display:inline-block;margin-top:8px;color:#764d11;background:#fff0d6;padding:5px 9px;border-radius:6px;font-size:12px;font-weight:650}.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:18px 0}.control{display:flex;flex-direction:column;gap:5px;min-width:120px}.control label{font-size:12px;color:var(--muted);font-weight:650}.control input,.control select{height:39px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--surface);padding:0 10px;max-width:100%}.control.search{flex:1;min-width:175px}.control.check{align-self:center;flex-direction:row;align-items:center;margin-top:17px;gap:8px}.control.check input{width:17px;height:17px;margin:0}.control.check label{font-size:13px;color:var(--ink)}
 .stats{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 18px}.stat{display:flex;align-items:baseline;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 13px;color:var(--muted)}.stat strong{font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}.legend{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:17px 0;font-size:13px}.legend span{display:inline-flex;align-items:center;gap:7px}.swatch{width:12px;height:12px;border-radius:3px;display:inline-block}.project,.swatch.project{background:var(--blue)}.permit,.swatch.permit{background:var(--orange)}.site,.swatch.site{background:var(--green)}.legend .today-mark{width:3px;height:15px;background:var(--today);border-radius:2px}
-.notice{padding:12px 14px;margin:10px 0;background:#fff3dd;border:1px solid #ead3a8;border-radius:8px;color:#704b12}.notice.error{background:#ffedef;border-color:#efb8bf;color:#932d3c}.notice[hidden]{display:none}
+.notice{padding:12px 14px;margin:10px 0;background:#fff3dd;border:1px solid #ead3a8;border-radius:8px;color:#704b12}.notice.success{background:#e1f3e8;color:#175e39;border-color:#b7dfc7}.notice.error{background:#ffedef;border-color:#efb8bf;color:#932d3c}.notice[hidden]{display:none}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}.panel-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:15px 16px;border-bottom:1px solid var(--line);gap:10px}.panel-heading h2{font-size:16px;font-weight:730}.range{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.scroll{overflow:auto;max-height:min(67vh,680px);min-height:120px}.grid{width:max-content;min-width:100%;isolation:isolate}.grid-row{display:flex;min-height:62px;border-bottom:1px solid var(--line)}.grid-row:last-child{border-bottom:0}.labels{flex:0 0 var(--label-width);width:var(--label-width);position:sticky;left:0;z-index:3;background:var(--surface);padding:10px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;overflow:hidden}.labels .name{font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;max-width:100%;text-decoration:none}.labels .name:hover{text-decoration:underline}.labels .list{font-size:11px;color:var(--muted);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.axis{position:sticky;top:0;z-index:5;min-height:46px;background:#edf2f8}.axis .labels{background:#edf2f8;z-index:6;font-size:12px;font-weight:700;color:var(--muted)}.track{position:relative;flex:0 0 auto;overflow:hidden;min-height:62px;background:linear-gradient(to bottom,#fff,#fff)}.axis .track{min-height:46px;background:#edf2f8}.tick{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);pointer-events:none}.ticklabel{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;font-size:12px;color:#45586e;text-align:left}.todayline{position:absolute;top:0;bottom:0;background:var(--today);width:1.5px;z-index:2;pointer-events:none;opacity:.8}.todayline.axis-line{width:2px}.bar{position:absolute;top:16px;height:30px;display:flex;overflow:hidden;border-radius:5px;box-shadow:0 1px 3px #15273b30;z-index:1;text-decoration:none;outline-offset:2px}.bar span{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;min-width:0;color:white;font-size:12px;font-weight:700;padding:0}.bar span i{font-style:normal;overflow:hidden;text-overflow:ellipsis;padding:0 6px}.bar:hover{filter:brightness(.92)}.unscheduled{position:absolute;top:50%;left:14px;transform:translateY(-50%);color:var(--muted);font-size:12px;background:var(--surface);max-width:calc(100% - 28px);padding:5px 8px;border-radius:5px;line-height:1.2}.empty{padding:25px;color:var(--muted)}.foot{font-size:12px;color:var(--muted);margin:14px 0}.details{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:14px 16px}.details[hidden]{display:none}.details h2{font-size:15px;margin-bottom:8px}.detailrow{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 0;color:var(--muted)}.detailrow b{color:var(--ink)}.detailrow:first-of-type{border-top:0}
 @media(max-width:680px){:root{--label-width:156px}main{padding:18px 12px}.header{margin-bottom:16px;flex-direction:column}.controls{gap:9px}.control{min-width:110px;flex:1}.control.check{flex-basis:100%;margin-top:0}.labels{padding:8px 10px}.legend{gap:12px}.stat{padding:6px 9px}.bar span i{padding:0 3px}}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#16212c;--surface:#202f3d;--ink:#e7eef7;--muted:#a9bacd;--line:#354858;--soft:#293b4c;--blue:#286cca;--orange:#9a4806;--green:#106a43;--today:#ff83ac}.axis,.axis .labels,.axis .track{background:#2b3d4d;color:var(--muted)}.ticklabel{color:#c3d3e2}.track{background:var(--surface)}.notice{background:#503b20;color:#fae3b2;border-color:#74582c}.notice.error{background:#522d36;color:#ffd9df;border-color:#97505e}.demo{background:#503b20;color:#fae3b2}}
+
+/* Versione 2: ogni commessa conserva una sola riga, con la gara su un livello separato. */
+.header-actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:100%}.header-actions .actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.auth-status{font-size:12px;color:var(--muted);max-width:430px;text-align:right}.auth-status.ok{color:#14744a}.swatch.gara{background:var(--purple)}
+.grid-row{min-height:84px}.axis.grid-row{min-height:46px}.track{min-height:84px}.labels .edit{border:0;background:transparent;color:var(--blue);text-align:left;justify-self:flex-start;align-self:flex-start;font-size:12px;min-height:24px;padding:3px 0;margin-top:3px}.labels .edit:hover{text-decoration:underline}.labels .edit:disabled{opacity:.6;text-decoration:none}
+.phase{position:absolute;top:10px;height:30px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0;min-height:0;border:0;border-radius:4px;box-shadow:0 1px 3px #15273b30;color:white;font-size:12px;font-weight:700;white-space:nowrap;z-index:1}.phase span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:0 6px}.phase.project,.phase.project:hover{background:var(--blue)}.phase.permit,.phase.permit:hover{background:var(--orange)}.phase.site,.phase.site:hover{background:var(--green)}.phase.gara,.phase.gara:hover{background:var(--purple);top:45px;height:26px}.phase:hover{filter:brightness(.92)}.phase:focus-visible{outline-offset:-3px;outline-color:white}
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(760px,calc(100% - 24px));max-height:calc(100dvh - 28px);overflow:auto;background:var(--surface);color:var(--ink);box-shadow:0 18px 70px #11243a40}dialog::backdrop{background:#11243a78}.editor{padding:22px}.editor-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}.editor-head h2{font-size:22px;line-height:1.2}.editor-head p{font-size:13px;color:var(--muted);margin-top:5px}.editor-close{min-height:34px;padding:5px 10px}.date-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:12px 0 16px}.date-field{display:flex;flex-direction:column;gap:5px;min-width:0}.date-field label{font-size:12px;font-weight:720;color:var(--ink)}.date-field input{width:100%;min-width:0;min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}.date-field small{font-size:11px;color:var(--muted);line-height:1.35}.date-field .optional{color:var(--muted);font-weight:500}.editor-msg{font-size:13px;padding:10px 12px;border-radius:7px;background:var(--soft);color:var(--ink);margin:10px 0}.editor-msg.bad{background:#ffedef;color:#932d3c}.editor-msg.good{background:#e1f3e8;color:#175e39}.editor-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;border-top:1px solid var(--line);margin-top:14px;padding-top:14px}.primary{background:#275fc4;color:white;border:1px solid #275fc4}.primary:hover{background:#184da9}.editor-summary{border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:10px}.editor-summary .detailrow{font-size:12px}.summary-title{font-size:13px;font-weight:750;margin-bottom:5px}.mini-chart{height:44px;position:relative;margin:8px 0;border-radius:5px;background:var(--soft);overflow:hidden}.mini-phase{position:absolute;top:5px;height:16px;border-radius:3px}.mini-phase.gara{top:26px;height:13px;background:var(--purple)}.editor-meta{font-size:12px;color:var(--muted);margin:8px 0}.clear-gara{border:0;padding:2px 0;min-height:22px;text-align:left;background:transparent;color:var(--blue);font-size:12px;align-self:flex-start}.clear-gara:hover{text-decoration:underline}
+@media(max-width:680px){.header-actions{align-items:flex-start}.header-actions .actions{justify-content:flex-start}.auth-status{text-align:left}.date-grid{grid-template-columns:1fr}.editor{padding:15px}.editor-head h2{font-size:19px}}
+@media(prefers-color-scheme:dark){:root{--purple:#8b4bc9}.auth-status.ok{color:#75d39e}.editor-msg.bad{background:#522d36;color:#ffd9df}.editor-msg.good,.notice.success{background:#224b36;color:#bce9cc;border-color:#367051}.labels .edit,.clear-gara{color:#8ab7ff}}
 </style>
 </head>
 <body>
 <main id="app">
   <header class="header">
     <div><h1 class="title">Timeline commesse</h1><p class="subtitle" id="boardName">Caricamento…</p><p class="demo" id="demoTag" hidden>Anteprima · dati dimostrativi, non collegata a Trello</p></div>
-    <button id="refresh" type="button">Aggiorna dati</button>
+    <div class="header-actions"><div class="actions"><button id="authButton" type="button" hidden>Autorizza modifiche</button><button id="refresh" type="button">Aggiorna dati</button></div><p id="authStatus" class="auth-status" role="status" hidden></p></div>
   </header>
   <div class="notice" id="notice" role="status" hidden></div>
+  <div id="saveNotice" class="notice" role="status" hidden></div>
   <div class="controls">
     <div class="control search"><label for="search">Cerca commessa</label><input id="search" type="search" placeholder="Nome della scheda"></div>
     <div class="control"><label for="listFilter">Lista Trello</label><select id="listFilter"><option value="">Tutte le liste</option></select></div>
@@ -34,295 +43,469 @@ main{max-width:1800px;margin:auto;padding:28px 30px 36px}.header{display:flex;ju
     <div class="stat"><strong id="scheduled">–</strong> pianificate</div>
     <div class="stat"><strong id="unscheduled">–</strong> da verificare</div>
   </div>
-  <div class="legend"><span><i class="swatch project"></i>Progetto</span><span><i class="swatch permit"></i>Attesa autorizzazioni</span><span><i class="swatch site"></i>Cantiere</span><span><i class="today-mark"></i>Oggi</span></div>
+  <div class="legend"><span><i class="swatch project"></i>Progettazione</span><span><i class="swatch permit"></i>Attesa autorizzazioni</span><span><i class="swatch gara"></i>Gara</span><span><i class="swatch site"></i>Cantiere</span><span><i class="today-mark"></i>Oggi</span></div>
   <section class="panel" aria-label="Cronoprogramma">
     <div class="panel-heading"><h2>Cronoprogramma</h2><span class="range" id="range"></span></div>
     <div class="scroll" id="scroll"><div class="grid" id="grid"><div class="empty">Preparazione della timeline…</div></div></div>
   </section>
-  <section id="details" class="details" hidden aria-live="polite"></section>
-  <p class="foot">Una riga per scheda. Le date intermedie indicano l'inizio della fase successiva; la scadenza comprende l'ultimo giorno di cantiere. Clicca sulla barra o sul nome per aprire la scheda (nell’anteprima, per vedere i dettagli).</p>
+  <p class="foot">Una riga per scheda. La gara è rappresentata sul livello inferiore. Le date di passaggio non sono contate due volte; la scadenza è inclusa. Clicca una fase o Modifica date per aprire l’editor, oppure sul nome per aprire la scheda Trello.</p>
 </main>
+<dialog id="editDialog" aria-labelledby="editTitle">
+  <form id="editForm" class="editor" novalidate>
+    <div class="editor-head"><div><h2 id="editTitle">Modifica date</h2><p id="editSubtitle"></p></div><button id="editClose" class="editor-close" type="button" aria-label="Chiudi editor">Chiudi</button></div>
+    <div class="date-grid">
+      <div class="date-field"><label for="d0">Inizio</label><input id="d0" type="date" min="1900-01-01" max="2200-12-31" required><small>Data di inizio della scheda e della progettazione</small></div>
+      <div class="date-field"><label for="d1">Fine progetti e computi</label><input id="d1" type="date" min="1900-01-01" max="2200-12-31" required><small>Termina la progettazione e inizia l'attesa autorizzazioni</small></div>
+      <div class="date-field"><label for="d2">Arrivo autorizzazioni</label><input id="d2" type="date" min="1900-01-01" max="2200-12-31" required><small>Termina l'attesa autorizzazioni</small></div>
+      <div class="date-field"><label for="d3">Inizio gara <span class="optional">(facoltativo)</span></label><input id="d3" type="date" min="1900-01-01" max="2200-12-31"><button id="clearGara" class="clear-gara" type="button">Usa la data automatica</button><small>Se vuoto: fine progetti e computi</small></div>
+      <div class="date-field"><label for="d4">Inizio cantiere</label><input id="d4" type="date" min="1900-01-01" max="2200-12-31" required><small>Termina la gara e inizia il cantiere</small></div>
+      <div class="date-field"><label for="d5">Scadenza</label><input id="d5" type="date" min="1900-01-01" max="2200-12-31" required><small>Ultimo giorno incluso del cantiere</small></div>
+    </div>
+    <div id="editorMsg" class="editor-msg" role="status" hidden></div>
+    <section id="editorSummary" class="editor-summary" aria-label="Anteprima delle fasi"></section>
+    <p id="editorMeta" class="editor-meta"></p>
+    <div class="editor-actions"><button id="editorAuth" type="button" hidden>Autorizza modifiche</button><button id="editCancel" type="button">Annulla</button><button id="editSave" type="submit" class="primary">Salva date</button></div>
+  </form>
+</dialog>
 <script id="core">
 const TimelineCore = (() => {
-  const MS = 86400000;
-  const FIELDS = ['Inizio autorizzazioni','Inizio cantiere'];
-  const PHASES = [{name:'Progetto',cls:'project'},{name:'Attesa autorizzazioni',cls:'permit'},{name:'Cantiere',cls:'site'}];
-  const rome = new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'});
-  const fmt = new Intl.DateTimeFormat('it-IT',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'});
-  const monthFmt = new Intl.DateTimeFormat('it-IT',{timeZone:'UTC',month:'short',year:'numeric'});
-  const dayFmt = new Intl.DateTimeFormat('it-IT',{timeZone:'UTC',day:'2-digit',month:'short'});
-  function ymdDay(y,m,d) {
+  const MS=86400000;
+  const FIELDS=['Fine progetti e computi','Arrivo autorizzazioni','Inizio gara','Inizio cantiere'];
+  const LABELS=['Inizio',...FIELDS,'Scadenza'];
+  const PHASES=[{name:'Progettazione',cls:'project'},{name:'Attesa autorizzazioni',cls:'permit'},{name:'Gara',cls:'gara'},{name:'Cantiere',cls:'site'}];
+  const rome=new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'});
+  const localClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+  const fmt=new Intl.DateTimeFormat('it-IT',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'});
+  const monthFmt=new Intl.DateTimeFormat('it-IT',{timeZone:'UTC',month:'short',year:'numeric'});
+  const dayFmt=new Intl.DateTimeFormat('it-IT',{timeZone:'UTC',day:'2-digit',month:'short'});
+  const parts=(formatter,date)=>Object.fromEntries(formatter.formatToParts(date).map(p=>[p.type,+p.value]));
+  const empty=v=>v==null||v==='';
+  const normalize=s=>String(s??'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
+  function ymdDay(y,m,d){
     if(!Number.isInteger(y)||y<1900||y>2200||!Number.isInteger(m)||!Number.isInteger(d))return null;
     const date=new Date(Date.UTC(y,m-1,d));
-    return date.getUTCFullYear()===y && date.getUTCMonth()===m-1 && date.getUTCDate()===d ? date.getTime()/MS : null;
+    return date.getUTCFullYear()===y&&date.getUTCMonth()===m-1&&date.getUTCDate()===d?date.getTime()/MS:null;
   }
   function toDay(value){
     if(typeof value!=='string'||!value.trim())return null;
-    const v=value.trim();
-    const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    const v=value.trim(),m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
     if(m)return ymdDay(+m[1],+m[2],+m[3]);
-    // Trello timestamps are ISO-8601 instants; convert them to the Italian calendar date.
     if(!/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(v))return null;
     const [y,mo,d]=v.slice(0,10).split('-').map(Number);
     if(ymdDay(y,mo,d)===null)return null;
-    const date=new Date(v);
-    if(Number.isNaN(date.getTime()))return null;
-    const parts=Object.fromEntries(rome.formatToParts(date).map(p=>[p.type,p.value]));
-    return ymdDay(+parts.year,+parts.month,+parts.day);
+    const date=new Date(v);if(Number.isNaN(date.getTime()))return null;
+    const p=parts(rome,date);return ymdDay(p.year,p.month,p.day);
   }
-  function dayDate(d){return new Date(d*MS)}
-  function showDay(d){return Number.isFinite(d)?fmt.format(dayDate(d)):'—'}
-  function todayDay(){return toDay(new Date().toISOString())}
-  const normalize=s=>String(s??'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
+  const dayDate=d=>new Date(d*MS);
+  const showDay=d=>Number.isFinite(d)?fmt.format(dayDate(d)):'—';
+  const isoDay=d=>Number.isFinite(d)?dayDate(d).toISOString().slice(0,10):'';
+  const todayDay=()=>toDay(new Date().toISOString());
+  // Native timestamps retain their existing Rome local clock, including across DST.
+  // New dates have noon local time. If an old clock time doesn't exist on a DST jump, do not guess.
+  function toTimestamp(day,oldRaw){
+    if(!Number.isFinite(day))throw new Error('Data non valida.');
+    const d=dayDate(day);
+    let hour=12,minute=0,second=0,ms=0;
+    if(typeof oldRaw==='string'&&oldRaw.includes('T')){
+      const old=new Date(oldRaw);
+      if(!Number.isNaN(old.getTime())){const p=parts(localClock,old);hour=p.hour;minute=p.minute;second=p.second;ms=old.getUTCMilliseconds()}
+    }
+    const wall=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),hour,minute,second,ms);
+    let guess=wall;
+    for(let i=0;i<5;i++){
+      const p=parts(localClock,new Date(guess)),actual=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second,ms);
+      if(actual===wall)return new Date(guess).toISOString();
+      guess+=wall-actual;
+    }
+    throw new Error('L’orario precedente non esiste nel giorno scelto (cambio ora legale). Modifica questa data nella scheda Trello.');
+  }
+  // Compare exact instants where both representations include time (allow equivalent ISO formatting).
+  function rawEqual(a,b){
+    if(empty(a)&&empty(b))return true;
+    if(empty(a)||empty(b))return false;
+    if(typeof a==='string'&&typeof b==='string'&&a.includes('T')&&b.includes('T')){
+      const da=Date.parse(a),db=Date.parse(b);
+      if(Number.isFinite(da)&&Number.isFinite(db))return da===db;
+    }
+    if(typeof a==='string'&&typeof b==='string'&&a===b)return true;
+    if(typeof a==='string'&&typeof b==='string'&&(!a.includes('T')||!b.includes('T')))return toDay(a)!==null&&toDay(a)===toDay(b);
+    return false;
+  }
   function findFields(definitions){
-    const defs=Array.isArray(definitions)?definitions:[];
-    const errors=[];
+    const defs=Array.isArray(definitions)?definitions:[],errors=[];
     const ids=FIELDS.map(name=>{
       const found=defs.filter(d=>normalize(d?.name)===normalize(name));
       if(found.length!==1){errors.push(found.length>1?'Campo duplicato: '+name:'Campo mancante: '+name);return null}
       if(found[0].type!=='date'||!found[0].id){errors.push('Campo non di tipo Data: '+name);return null}
-      return found[0].id;
+      return String(found[0].id);
     });
     return {ids,errors};
   }
-  function makeRow(card,fields,listNames){
-    const id=String(card.id??'');
-    const name=String(card.name||'Scheda senza nome');
-    const listId=String(card.idList??'');
+  function rawDates(card,fields){
     const items=Array.isArray(card.customFieldItems)?card.customFieldItems:[];
-    const getField=fieldId=>fieldId?items.find(item=>item && item.idCustomField===fieldId)?.value?.date:null;
-    const dates=[card.start,getField(fields.ids[0]),getField(fields.ids[1]),card.due].map(toDay);
-    const labels=['Inizio scheda',...FIELDS,'Scadenza scheda'];
-    const missing=dates.flatMap((d,i)=>d===null?[labels[i]]:[]);
-    const row={id,name,listId,list:listNames.get(listId)||'Senza lista',url:safeCardUrl(card.url),dates,segments:[],issue:''};
-    if(fields.errors.length){row.issue='Configurare i campi Data';return row}
-    if(missing.length){row.issue='Date mancanti o non valide: '+missing.join(', ');return row}
-    const [a,b,c,z]=dates;
-    if(!(a<b && b<c && c<=z)){row.issue='Date non in ordine: inizio < autorizzazioni < cantiere ≤ scadenza';return row}
-    const borders=[a,b,c,z+1];
-    row.segments=PHASES.map((phase,i)=>({...phase,start:borders[i],end:borders[i+1]}));
-    return row;
+    const getField=id=>id?items.find(i=>i&&String(i.idCustomField)===id)?.value?.date??null:null;
+    return [card.start??null,...fields.ids.map(getField),card.due??null];
   }
-  function safeCardUrl(raw){
-    try{const u=new URL(String(raw));return u.protocol==='https:'&&u.hostname==='trello.com'&&/^\/c\/[A-Za-z0-9]+(?:\/|$)/.test(u.pathname)?u.href:''}catch{return ''}
+  function plan(raw){
+    const dates=raw.map(toDay);
+    const missing=dates.flatMap((d,i)=>d===null&&(i!==3||!empty(raw[i]))?[LABELS[i]]:[]);
+    let issue='';
+    if(missing.length)issue='Date mancanti o non valide: '+missing.join(', ');
+    const [start,designEnd,arrival,bidExplicit,site,due]=dates;
+    const bidAuto=empty(raw[3]),bid=bidAuto?designEnd:bidExplicit;
+    // Internal phases use half-open days; due alone is inclusive. Zero duration is legal.
+    if(!issue&&!(start<designEnd&&designEnd<=arrival&&arrival<=site&&site<=due))
+      issue='Ordine richiesto: Inizio < Fine progetti e computi ≤ Arrivo autorizzazioni ≤ Inizio cantiere ≤ Scadenza.';
+    if(!issue&&!(start<=bid&&bid<=site))issue='Inizio gara deve essere compreso tra Inizio e Inizio cantiere.';
+    const segments=issue?[]:[
+      {...PHASES[0],start,end:designEnd},{...PHASES[1],start:designEnd,end:arrival},
+      {...PHASES[2],start:bid,end:site,automatic:bidAuto},{...PHASES[3],start:site,end:due+1}
+    ];
+    return {dates,segments,issue,bidAuto};
   }
-  function sortRows(a,b){
-    const ad=a.segments.length?a.segments[0].start:Infinity,bd=b.segments.length?b.segments[0].start:Infinity;
-    return (ad-bd)||a.name.localeCompare(b.name,'it',{numeric:true});
+  function makeRow(card,fields,listNames){
+    const id=String(card.id??''),name=String(card.name||'Scheda senza nome'),listId=String(card.idList??'');
+    const raw=rawDates(card,fields),p=plan(raw);
+    return {id,name,listId,list:listNames.get(listId)||'Senza lista',url:safeCardUrl(card.url),raw,card,...p,...(fields.errors.length?{issue:'Configurare i quattro campi Data',segments:[]}:{})};
   }
-  function floorDay(day,scale){
-    const d=dayDate(day),y=d.getUTCFullYear(),m=d.getUTCMonth();
-    if(scale==='weeks')return day-(d.getUTCDay()+6)%7;
-    return Date.UTC(y,scale==='years'?0:scale==='quarters'?Math.floor(m/3)*3:m,1)/MS;
-  }
-  function advance(day,scale){
-    if(scale==='weeks')return day+7;
-    const d=dayDate(day);
-    return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+(scale==='years'?12:scale==='quarters'?3:1),1)/MS;
-  }
+  function safeCardUrl(raw){try{const u=new URL(String(raw));return u.protocol==='https:'&&u.hostname==='trello.com'&&/^\/c\/[A-Za-z0-9]+(?:\/|$)/.test(u.pathname)?u.href:''}catch{return ''}}
+  function sortRows(a,b){const ad=a.segments.length?a.dates[0]:Infinity,bd=b.segments.length?b.dates[0]:Infinity;return ad-bd||a.name.localeCompare(b.name,'it',{numeric:true})}
+  function floorDay(day,scale){const d=dayDate(day),y=d.getUTCFullYear(),m=d.getUTCMonth();if(scale==='weeks')return day-(d.getUTCDay()+6)%7;return Date.UTC(y,scale==='years'?0:scale==='quarters'?Math.floor(m/3)*3:m,1)/MS}
+  function advance(day,scale){if(scale==='weeks')return day+7;const d=dayDate(day);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+(scale==='years'?12:scale==='quarters'?3:1),1)/MS}
   function timelineRange(rows,requestedScale,now=todayDay()){
-    const valid=rows.filter(r=>r.segments.length);
-    let lo=now,hi=now+28;
-    if(valid.length){lo=valid.reduce((m,r)=>Math.min(m,r.segments[0].start),Infinity);hi=valid.reduce((m,r)=>Math.max(m,r.segments[2].end),-Infinity)}
-    let scale=requestedScale;
-    const days=hi-lo;
+    const valid=rows.filter(r=>r.segments.length);let lo=now,hi=now+28;
+    if(valid.length){lo=valid.reduce((m,r)=>Math.min(m,r.dates[0]),Infinity);hi=valid.reduce((m,r)=>Math.max(m,r.dates[5]+1),-Infinity)}
+    let scale=requestedScale,days=hi-lo;
     if(scale==='weeks'&&days>7*156)scale='months';
     if(scale==='months'&&days>31*156)scale='quarters';
     if(scale==='quarters'&&days>92*156)scale='years';
-    const start=floorDay(lo,scale);
-    let end=advance(floorDay(hi-1,scale),scale);
-    // Always retain one complete interval minimum, even where all dates fall on one day.
-    if(end<=start)end=advance(start,scale);
-    const ticks=[];
-    for(let d=start;d<end;d=advance(d,scale)){
-      const nxt=advance(d,scale);const date=dayDate(d);
-      const label=scale==='weeks'?dayFmt.format(date):scale==='months'?monthFmt.format(date):scale==='quarters'?'T'+(Math.floor(date.getUTCMonth()/3)+1)+' '+date.getUTCFullYear():String(date.getUTCFullYear());
-      ticks.push({start:d,end:nxt,label});
-    }
+    const start=floorDay(lo,scale);let end=advance(floorDay(hi-1,scale),scale);if(end<=start)end=advance(start,scale);
+    const ticks=[];for(let d=start;d<end;d=advance(d,scale)){const nxt=advance(d,scale),date=dayDate(d);ticks.push({start:d,end:nxt,label:scale==='weeks'?dayFmt.format(date):scale==='months'?monthFmt.format(date):scale==='quarters'?'T'+(Math.floor(date.getUTCMonth()/3)+1)+' '+date.getUTCFullYear():String(date.getUTCFullYear())})}
     return {start,end,ticks,scale};
   }
-  return {FIELDS,PHASES,toDay,showDay,todayDay,normalize,findFields,makeRow,sortRows,timelineRange};
+  function segmentSummary(s){
+    if(s.end===s.start)return '0 giorni · '+showDay(s.start);
+    return showDay(s.start)+' – '+showDay(s.end-1)+' · '+(s.end-s.start)+' gg';
+  }
+  // Only changed dates are written; each value is computed before ANY write.
+  function changesFor(raw,requested,fields){
+    const p=plan(requested);if(p.issue)throw new Error(p.issue);if(fields.errors.length)throw new Error('Configura prima i campi Data.');
+    const changed=[];for(let i=0;i<LABELS.length;i++){
+      const oldDay=toDay(raw[i]),newDay=p.dates[i];
+      if(oldDay===newDay&&(oldDay!==null||empty(raw[i])))continue;
+      changed.push({i,label:LABELS[i],value:newDay===null?null:toTimestamp(newDay,raw[i]),id:i>0&&i<5?fields.ids[i-1]:null});
+    }
+    return {p,changed};
+  }
+  return {FIELDS,LABELS,PHASES,empty,toDay,showDay,isoDay,todayDay,normalize,findFields,rawDates,rawEqual,plan,makeRow,sortRows,timelineRange,segmentSummary,changesFor,toTimestamp};
+})();
+</script>
+<script id="write-core">
+const TimelineWrite = (() => {
+ const C=TimelineCore;
+ const enc=s=>encodeURIComponent(String(s));
+ async function readCard(request,cardId){
+   const path='cards/'+enc(cardId);
+   const [card,items]=await Promise.all([request('GET',path+'?fields=id,idBoard,closed,start,due'),request('GET',path+'/customFieldItems')]);
+   if(!card||!Array.isArray(items))throw new Error('Risposta Trello incompleta.');
+   return {...card,customFieldItems:items};
+ }
+ // API operations on the original card are intentionally limited to date fields.
+ // Native dates and custom-field writes are not transactional, so always verify after writes.
+ async function save(request,{boardId,cardId,baseline,fields,requested}){
+   const validation=C.plan(requested);if(validation.issue)throw new Error(validation.issue);
+   const path='cards/'+enc(cardId);
+   const [remote,defs]=await Promise.all([readCard(request,cardId),request('GET','boards/'+enc(boardId)+'/customFields')]);
+   const actualFields=C.findFields(defs);
+   if(actualFields.errors.length||actualFields.ids.some((id,i)=>id!==fields.ids[i]))throw new Error('I campi personalizzati sono cambiati. Aggiorna i dati e riapri la commessa.');
+   if(String(remote.id)!==String(cardId)||String(remote.idBoard)!==String(boardId)||remote.closed)throw new Error('La scheda non è più aperta su questa bacheca.');
+   const actual=C.rawDates(remote,fields);
+   if(actual.some((v,i)=>!C.rawEqual(v,baseline[i])))throw new Error('Le date sono state modificate da un’altra sessione. Annulla, aggiorna e riapri l’editor.');
+   const {p,changed}=C.changesFor(actual,requested,fields);
+   if(!changed.length)return {card:remote,changed:[],verified:true};
+   const native={};for(const ch of changed)if(ch.i===0||ch.i===5)native[ch.i===0?'start':'due']=ch.value;
+   let attempted=false;const completed=[];
+   try{
+     if(Object.keys(native).length){attempted=true;await request('PUT',path,native);completed.push(...changed.filter(c=>c.i===0||c.i===5).map(c=>c.label))}
+     for(const ch of changed.filter(c=>c.id)){
+       attempted=true;
+       const body=ch.value===null?{idValue:'',value:''}:{value:{date:ch.value}};
+       await request('PUT',path+'/customField/'+enc(ch.id)+'/item',body);
+       completed.push(ch.label);
+     }
+     const verified=await readCard(request,cardId),raw=C.rawDates(verified,fields);
+     if(raw.some((v,i)=>C.toDay(v)!==p.dates[i]||(i===3&&p.dates[i]===null&&!C.empty(v))))throw new Error('Trello non ha restituito tutte le date attese.');
+     return {card:verified,changed:completed,verified:true};
+   }catch(error){
+     // Don't roll back: another person might have edited the card. Show actual values when possible.
+     let current=null;try{current=await readCard(request,cardId)}catch{}
+     const problem=new Error((attempted?'Salvataggio non completamente verificato. Alcune date potrebbero essere già state aggiornate. ':'')+(error?.message||'Errore Trello.'));
+     problem.current=current;problem.completed=completed;problem.attempted=attempted;problem.status=error?.status;throw problem;
+   }
+ }
+ return {readCard,save};
 })();
 </script>
 <script>
 (() => {
-  'use strict';
-  const C=TimelineCore,$=id=>document.getElementById(id);
-  const params=new URLSearchParams(location.search);
-  const embedded=window.self!==window.top;
-  const demoMode=!embedded||params.get('demo')==='1';
-  const connectorMode=!demoMode&&params.get('view')!=='timeline';
-  const app=$('app');
-  let client=null,board=null,rows=[],lists=[],fields={errors:[]},loading=false,refreshPending=false,lastRange=null,lastWidth=0,selectedId=null;
-  const state={search:'',list:'',scale:'months',onlyComplete:false};
-  const demoDefinitions=[{id:'p',name:'Inizio autorizzazioni',type:'date'},{id:'s',name:'Inizio cantiere',type:'date'}];
-  const demoLists=[{id:'a',name:'Commesse in corso'},{id:'b',name:'Da avviare'}];
-  const demoCards=[
-    ['1','Villa San Marco','a','2027-01-11','2027-02-20','2027-04-12','2027-08-31'],
-    ['2','Residenza Belvedere','a','2027-02-01','2027-03-19','2027-05-10','2027-11-30'],
-    ['3','Palazzo Aurora','b','2027-03-15','2027-05-01','2027-06-21','2027-10-25'],
-    ['4','Studio Centro Storico','b','2027-02-15',null,null,'2027-07-15'],
-    ['5','Ampliamento Officina','a','2027-01-25','2027-03-08','2027-04-16','2027-07-30']
-  ].map(([id,name,idList,start,p,s,due])=>({id,name,idList,start,due,customFieldItems:[{idCustomField:'p',value:{date:p}},{idCustomField:'s',value:{date:s}}]}));
-  function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
-  function showNotice(message='',error=false){const n=$('notice');n.textContent=message;n.classList.toggle('error',error);n.hidden=!message}
-  function snapshot(b,cs,ls){
-    if(!b||!Array.isArray(cs)||!Array.isArray(ls))throw new Error('Dati della bacheca non disponibili');
-    board=b;lists=ls;
-    fields=C.findFields(b.customFields);
-    const ln=new Map(lists.map(l=>[String(l.id),String(l.name)]));
-    rows=cs.filter(c=>c&&!c.closed).map(c=>C.makeRow(c,fields,ln)).sort(C.sortRows);
-    $('boardName').textContent=String(b.name||'Bacheca Trello');
-    const sel=$('listFilter'),current=state.list;
-    sel.replaceChildren(new Option('Tutte le liste',''));
-    for(const l of lists)sel.add(new Option(String(l.name),String(l.id)));
-    state.list=lists.some(l=>String(l.id)===current)?current:'';
-    sel.value=state.list;
-    showNotice(fields.errors.length?fields.errors.join(' · ')+'. Crea i due campi personalizzati Data nella bacheca, poi aggiorna.':'');
-    render();
-  }
-  async function load(){
-    if(demoMode){snapshot({name:'Commesse dimostrative',customFields:demoDefinitions},demoCards,demoLists);return}
-    if(!client)return;
-    if(loading){refreshPending=true;return}
-    loading=true;$('refresh').disabled=true;$('refresh').textContent='Aggiornamento…';
-    try{
-      const [b,cs,ls]=await Promise.all([
-        client.board('id','name','customFields'),
-        client.cards('id','name','idList','start','due','closed','url','customFieldItems'),
-        client.lists('id','name')
-      ]);
-      snapshot(b,cs,ls);
-    }catch(error){
-      showNotice('Non è stato possibile leggere la bacheca. Riapri il Power-Up oppure riprova con Aggiorna dati. Gli eventuali dati già visualizzati non sono aggiornati.',true);
-      if(!board){$('boardName').textContent='Bacheca non disponibile';$('grid').replaceChildren(el('div','empty','Nessun dato reale caricato.'))}
-    }finally{
-      loading=false;$('refresh').disabled=false;$('refresh').textContent='Aggiorna dati';
-      if(refreshPending){refreshPending=false;setTimeout(load,150)}
-    }
-  }
-  function filteredRows(){
-    const q=C.normalize(state.search);
-    return rows.filter(r=>(!q||C.normalize(r.name).includes(q))&&(!state.list||r.listId===state.list)&&(!state.onlyComplete||r.segments.length));
-  }
-  function pct(d,r){return (d-r.start)/(r.end-r.start)*100}
-  function goToCard(row){
-    if(demoMode){showDetails(row);return}
-    if(row.url){const a=document.createElement('a');a.href=row.url;a.target='_blank';a.rel='noopener noreferrer';a.click();return}
-    if(client?.showCard){try{Promise.resolve(client.showCard(row.id)).catch(()=>showDetails(row));return}catch{}}
-    showDetails(row);
-  }
-  function showDetails(row){
-    selectedId=row.id;
-    const detail=$('details');detail.hidden=false;detail.replaceChildren(el('h2','',row.name));
-    if(row.issue){detail.append(el('p','',row.issue));return}
-    for(const s of row.segments){
-      const line=el('div','detailrow'),label=el('span','',s.name),dates=el('b','',C.showDay(s.start)+' – '+C.showDay(s.end-1)+' · '+(s.end-s.start)+' gg');
-      line.append(label,dates);detail.append(line);
-    }
-    if(demoMode)detail.append(el('p','foot','Esempio dimostrativo; nessuna scheda reale è stata aperta.'));
-    else if(row.url){const a=el('a','','Apri scheda originale');a.href=row.url;a.target='_blank';a.rel='noopener noreferrer';detail.append(a)}
-  }
-  function linkFor(row,cls,text){
-    const link=el(row.url&&!demoMode?'a':'button',cls,text);
-    if(link.tagName==='A'){link.href=row.url;link.target='_blank';link.rel='noopener noreferrer'}
-    else{link.type='button';link.style.border='0';link.style.textAlign='left';link.style.padding='0';link.style.minHeight='0';link.addEventListener('click',()=>goToCard(row))}
-    link.title=row.name+(demoMode?' · mostra dettaglio':' · apri la scheda originale');
-    return link;
-  }
-  function fillTrack(track,range,axis,now){
-    for(const tick of range.ticks){
-      const tickEl=el('div','tick');tickEl.style.left=pct(tick.start,range)+'%';track.append(tickEl);
-      if(axis){const label=el('div','ticklabel',tick.label);label.style.left=pct(tick.start,range)+'%';label.style.width=(pct(tick.end,range)-pct(tick.start,range))+'%';track.append(label)}
-    }
-    if(now>=range.start&&now<range.end){const line=el('div','todayline'+(axis?' axis-line':''));line.style.left=pct(now,range)+'%';track.append(line)}
-  }
-  function render(){
-    const visible=filteredRows(),valid=visible.filter(r=>r.segments.length);
-    $('total').textContent=visible.length;$('scheduled').textContent=valid.length;$('unscheduled').textContent=visible.length-valid.length;
-    const range=C.timelineRange(visible,state.scale),now=C.todayDay(),scroll=$('scroll');
-    // Maintain proportionate calendar-day geometry. Longer ranges scroll horizontally.
-    const labelWidth=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--label-width'))||245;
-    const perTick=range.scale==='weeks'?68:range.scale==='months'?90:range.scale==='quarters'?112:115;
-    const pixelWidth=Math.max(620,scroll.clientWidth-labelWidth-2,range.ticks.length*perTick);
-    const before=scroll.scrollLeft;
-    lastRange=range;lastWidth=pixelWidth;
-    $('today').disabled=now<range.start||now>=range.end;
-    $('today').title=$('today').disabled?'Oggi è fuori dall’intervallo mostrato':'Scorri al giorno di oggi';
-    $('range').textContent=C.showDay(range.start)+' – '+C.showDay(range.end-1)+(range.scale!==state.scale?' · scala adattata all’estensione':'');
-    const grid=$('grid');grid.replaceChildren();
-    const header=el('div','grid-row axis'),fixed=el('div','labels','Commessa / lista'),axis=el('div','track');
-    axis.style.width=pixelWidth+'px';header.append(fixed,axis);fillTrack(axis,range,true,now);grid.append(header);
-    if(!visible.length){grid.append(el('div','empty',rows.length?'Nessuna commessa corrisponde ai filtri.':'Non ci sono schede aperte nella bacheca.'))}
-    for(const row of visible){
-      const wrap=el('div','grid-row'),name=el('div','labels'),track=el('div','track');
-      name.append(linkFor(row,'name',row.name),el('span','list',row.list));track.style.width=pixelWidth+'px';wrap.append(name,track);fillTrack(track,range,false,now);
-      if(row.segments.length){
-        const d0=row.segments[0].start,d1=row.segments[2].end;
-        const bar=el(row.url&&!demoMode?'a':'button','bar');
-        if(bar.tagName==='A'){bar.href=row.url;bar.target='_blank';bar.rel='noopener noreferrer'}
-        else{bar.type='button';bar.style.padding='0';bar.style.border='0';bar.style.minHeight='0';bar.addEventListener('click',()=>goToCard(row))}
-        bar.style.left=pct(d0,range)+'%';bar.style.width=(pct(d1,range)-pct(d0,range))+'%';
-        bar.title=row.name+'\n'+row.segments.map(s=>s.name+': '+C.showDay(s.start)+' – '+C.showDay(s.end-1)).join('\n');
-        bar.setAttribute('aria-label',bar.title.replace(/\n/g,'; '));
-        for(const s of row.segments){
-          const segment=el('span',s.cls),w=(s.end-s.start)/(d1-d0)*100;
-          segment.style.flex='0 0 '+w+'%';segment.title=s.name+': '+C.showDay(s.start)+' – '+C.showDay(s.end-1)+' ('+(s.end-s.start)+' gg)';
-          // On very short segments, keep the color width accurate instead of forcing a label.
-          if((s.end-s.start)/(range.end-range.start)*pixelWidth>=58)segment.append(el('i','',s.name));
-          bar.append(segment);
-        }
-        track.append(bar);
-      }else{
-        const issue=el('span','unscheduled',row.issue);issue.title=row.issue;track.append(issue);
-      }
-      grid.append(wrap);
-    }
-    scroll.scrollLeft=before;
-    if(selectedId){const row=visible.find(r=>r.id===selectedId);if(row)showDetails(row);else{$('details').hidden=true;selectedId=null}}
-  }
-  function registerControls(){
-    $('search').addEventListener('input',e=>{state.search=e.target.value;render()});
-    $('listFilter').addEventListener('change',e=>{state.list=e.target.value;render()});
-    $('scale').addEventListener('change',e=>{state.scale=e.target.value;render()});
-    $('onlyComplete').addEventListener('change',e=>{state.onlyComplete=e.target.checked;render()});
-    $('refresh').addEventListener('click',load);
-    $('today').addEventListener('click',()=>{if(lastRange){const pos=pct(C.todayDay(),lastRange)/100*lastWidth;$('scroll').scrollTo({left:Math.max(0,pos-150),behavior:'smooth'})}});
-    let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(board)render()},160)});
-  }
-  function sdk(){
-    if(window.TrelloPowerUp)return Promise.resolve(window.TrelloPowerUp);
-    return new Promise((resolve,reject)=>{
-      const s=document.createElement('script');s.src='https://p.trellocdn.com/power-up.min.js';s.async=true;
-      s.onload=()=>window.TrelloPowerUp?resolve(window.TrelloPowerUp):reject(new Error('SDK assente'));s.onerror=()=>reject(new Error('SDK non disponibile'));
-      document.head.append(s);
-    });
-  }
-  async function init(){
-    if(demoMode){$('demoTag').hidden=false;registerControls();load();return}
-    try{
-      if(connectorMode){
-        app.hidden=true;
-        const api=await sdk();
-        const base=new URL('./',location.href);
-        api.initialize({'board-buttons':()=>[{
-          icon:{dark:new URL('icon-light.svg',base).href,light:new URL('icon-dark.svg',base).href},
-          text:'Timeline commesse',condition:'signedIn',
-          callback:t=>t.modal({title:'Timeline commesse',url:new URL('index.html?view=timeline',base).href,fullscreen:true})
-        }]});
-        return;
-      }
-      registerControls();
-      const api=await sdk();client=api.iframe();
-      // Trello calls the renderer on initial iframe load and relevant updates.
-      client.render(()=>load());
-    }catch(error){
-      app.hidden=false;$('boardName').textContent='Connessione Trello non disponibile';
-      showNotice('Impossibile inizializzare il Power-Up. Verifica che sia attivato sulla bacheca, che l’URL del connettore sia HTTPS e che Trello possa caricare il suo SDK.',true);
-      $('grid').replaceChildren(el('div','empty','Nessun dato reale caricato.'));
-    }
-  }
-  init();
+ 'use strict';
+ const C=TimelineCore,W=TimelineWrite,$=id=>document.getElementById(id);
+ const params=new URLSearchParams(location.search),embedded=window.self!==window.top;
+ const demoMode=!embedded||params.get('demo')==='1',connectorMode=!demoMode&&params.get('view')!=='timeline';
+ const app=$('app'),dialog=$('editDialog');
+ let client=null,oauth=null,authReady=false,authBusy=false,writeAllowed=true,configured=false;
+ let board=null,rows=[],lists=[],fields={ids:[],errors:[]},loading=false,refreshPending=false,lastRange=null,lastWidth=0;
+ let editing=null,saving=false,editorResult=null;
+ const state={search:'',list:'',scale:'months',onlyComplete:false};
+ const demoDefinitions=C.FIELDS.map((name,i)=>({id:'f'+i,name,type:'date'}));
+ const demoLists=[{id:'a',name:'Commesse in corso'},{id:'b',name:'Da avviare'}];
+ const demoCards=[
+  ['1','Villa San Marco','a','2027-01-11','2027-02-20','2027-04-04',null,'2027-04-12','2027-08-31'],
+  ['2','Residenza Belvedere','a','2027-02-01','2027-03-19','2027-05-01','2027-03-01','2027-05-10','2027-11-30'],
+  ['3','Palazzo Aurora','b','2027-03-15','2027-05-01','2027-05-25','2027-06-01','2027-06-21','2027-10-25'],
+  ['4','Studio Centro Storico','b','2027-02-15',null,null,null,null,'2027-07-15'],
+  ['5','Ampliamento Officina','a','2027-01-25','2027-03-08','2027-03-08',null,'2027-04-16','2027-07-30']
+ ].map(([id,name,idList,start,design,arrival,bid,site,due])=>({id,name,idList,start,due,customFieldItems:[design,arrival,bid,site].map((date,i)=>({idCustomField:'f'+i,value:{date}}))}));
+ const scope=['read:board:trello','write:board:trello'];
+ const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+ function notice(id,message='',error=false){const n=$(id);n.textContent=message;n.classList.toggle('error',error);n.hidden=!message}
+ function showNotice(message='',error=false){notice('notice',message,error)}
+ function showSave(message='',error=false){notice('saveNotice',message,error);$('saveNotice').classList.toggle('success',!!message&&!error)}
+ function setAuth(message,ready=false){
+   authReady=ready;const n=$('authStatus');n.textContent=message;n.hidden=demoMode;n.classList.toggle('ok',ready);
+   const button=$('authButton');button.hidden=demoMode;button.disabled=!configured||authBusy||!writeAllowed;
+   button.textContent=authBusy?'Connessione…':ready?'Rinnova autorizzazione':'Autorizza modifiche';
+   if(dialog.open)updateEditor();
+ }
+ async function refreshAuth(){
+   if(!oauth||!writeAllowed)return;
+   try{const t=await oauth.getAccessToken();setAuth(t?'OAuth collegato · modifica date abilitata':'OAuth non collegato · autorizza le modifiche',!!t)}
+   catch{setAuth('Autorizzazione non disponibile. Riprova con Autorizza modifiche.')}
+ }
+ async function authorize(){
+   if(!oauth||authBusy||!writeAllowed)return;
+   authBusy=true;setAuth('Attendi la finestra di consenso Trello…');
+   try{
+     // Must be invoked from the user's click; SDK opens the consent popup.
+     await oauth.authorize({scopes:scope});
+     authBusy=false;await refreshAuth();
+   }catch{
+     authBusy=false;setAuth('Autorizzazione annullata o non riuscita. Controlla Client ID, callback URL e finestre popup.');
+   }
+ }
+ function snapshot(b,cs,ls){
+   if(!b||!Array.isArray(cs)||!Array.isArray(ls))throw new Error('Dati della bacheca non disponibili');
+   board=b;lists=ls;fields=C.findFields(b.customFields);
+   const ln=new Map(lists.map(l=>[String(l.id),String(l.name)]));
+   rows=cs.filter(c=>c&&!c.closed).map(c=>C.makeRow(c,fields,ln)).sort(C.sortRows);
+   $('boardName').textContent=String(b.name||'Bacheca Trello')+' · v2';
+   const sel=$('listFilter'),current=state.list;sel.replaceChildren(new Option('Tutte le liste',''));
+   for(const l of lists)sel.add(new Option(String(l.name),String(l.id)));
+   state.list=lists.some(l=>String(l.id)===current)?current:'';sel.value=state.list;
+   showNotice(fields.errors.length?fields.errors.join(' · ')+'. Rinomina il campo Inizio autorizzazioni e aggiungi i nuovi campi Data, poi aggiorna.':'');
+   render();if(dialog.open)updateEditor();
+ }
+ async function load(){
+   if(demoMode){snapshot({id:'demo',name:'Commesse dimostrative',customFields:demoDefinitions},demoCards,demoLists);return}
+   if(!client)return;
+   if(saving||loading){refreshPending=true;return}
+   loading=true;$('refresh').disabled=true;$('refresh').textContent='Aggiornamento…';
+   try{
+     const [b,cs,ls]=await Promise.all([client.board('id','name','customFields'),client.cards('id','name','idList','start','due','closed','url','customFieldItems'),client.lists('id','name')]);
+     snapshot(b,cs,ls);
+   }catch{
+     showNotice('Non è stato possibile leggere la bacheca. Riapri il Power-Up oppure riprova con Aggiorna dati. Gli eventuali dati già visualizzati non sono aggiornati.',true);
+     if(!board){$('boardName').textContent='Bacheca non disponibile';$('grid').replaceChildren(el('div','empty','Nessun dato reale caricato.'))}
+   }finally{
+     loading=false;$('refresh').disabled=false;$('refresh').textContent='Aggiorna dati';
+     if(refreshPending&&!saving){refreshPending=false;setTimeout(load,150)}
+   }
+ }
+ function filteredRows(){const q=C.normalize(state.search);return rows.filter(r=>(!q||C.normalize(r.name).includes(q))&&(!state.list||r.listId===state.list)&&(!state.onlyComplete||r.segments.length))}
+ const pct=(d,r)=>(d-r.start)/(r.end-r.start)*100;
+ function cardLink(row){
+   const n=el(row.url&&!demoMode?'a':'button','name',row.name);n.title=row.name+(row.url?' · apri la scheda originale':' · Modifica date');
+   if(n.tagName==='A'){n.href=row.url;n.target='_blank';n.rel='noopener noreferrer'}
+   else{n.type='button';n.style.border='0';n.style.background='transparent';n.style.minHeight='0';n.style.padding='0';n.style.textAlign='left';n.addEventListener('click',()=>openEditor(row))}
+   return n;
+ }
+ function fillTrack(track,range,axis,now){
+   for(const tick of range.ticks){
+     const n=el('div','tick');n.style.left=pct(tick.start,range)+'%';track.append(n);
+     if(axis){const label=el('div','ticklabel',tick.label);label.style.left=pct(tick.start,range)+'%';label.style.width=(pct(tick.end,range)-pct(tick.start,range))+'%';track.append(label)}
+   }
+   if(now>=range.start&&now<range.end){const line=el('div','todayline'+(axis?' axis-line':''));line.style.left=pct(now,range)+'%';track.append(line)}
+ }
+ function render(){
+   const visible=filteredRows(),valid=visible.filter(r=>r.segments.length);
+   $('total').textContent=visible.length;$('scheduled').textContent=valid.length;$('unscheduled').textContent=visible.length-valid.length;
+   const range=C.timelineRange(visible,state.scale),now=C.todayDay(),scroll=$('scroll');
+   const labelWidth=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--label-width'))||245;
+   const perTick=range.scale==='weeks'?68:range.scale==='months'?90:range.scale==='quarters'?112:115;
+   const pixelWidth=Math.max(620,scroll.clientWidth-labelWidth-2,range.ticks.length*perTick),before=scroll.scrollLeft;
+   lastRange=range;lastWidth=pixelWidth;
+   $('today').disabled=now<range.start||now>=range.end;$('today').title=$('today').disabled?'Oggi è fuori dall’intervallo mostrato':'Scorri al giorno di oggi';
+   $('range').textContent=C.showDay(range.start)+' – '+C.showDay(range.end-1)+(range.scale!==state.scale?' · scala adattata all’estensione':'');
+   const grid=$('grid');grid.replaceChildren();
+   const header=el('div','grid-row axis'),fixed=el('div','labels','Commessa / lista'),axis=el('div','track');
+   axis.style.width=pixelWidth+'px';header.append(fixed,axis);fillTrack(axis,range,true,now);grid.append(header);
+   if(!visible.length)grid.append(el('div','empty',rows.length?'Nessuna commessa corrisponde ai filtri.':'Non ci sono schede aperte nella bacheca.'));
+   for(const row of visible){
+     const wrap=el('div','grid-row'),name=el('div','labels'),track=el('div','track'),edit=el('button','edit','Modifica date');
+     edit.type='button';edit.addEventListener('click',()=>openEditor(row));
+     name.append(cardLink(row),el('span','list',row.list),edit);track.style.width=pixelWidth+'px';wrap.append(name,track);fillTrack(track,range,false,now);
+     if(row.segments.length){
+       for(const s of row.segments){
+         if(s.end<=s.start)continue;
+         const phase=el('button','phase '+s.cls);phase.type='button';phase.style.left=pct(s.start,range)+'%';phase.style.width=(pct(s.end,range)-pct(s.start,range))+'%';
+         const label=s.name+(s.cls==='gara'&&s.automatic?' · automatica':'');
+         phase.title=row.name+' — '+label+': '+C.segmentSummary(s);phase.setAttribute('aria-label',phase.title+' — modifica date');
+         if((s.end-s.start)/(range.end-range.start)*pixelWidth>=58)phase.append(el('span','',label));
+         phase.addEventListener('click',()=>openEditor(row));track.append(phase);
+       }
+     }else{const issue=el('span','unscheduled',row.issue);issue.title=row.issue;track.append(issue)}
+     grid.append(wrap);
+   }
+   scroll.scrollLeft=before;
+ }
+ function openEditor(row){
+   if(saving)return;
+   // Copy the original values and the field IDs for preflight checking before writes.
+   editing={id:row.id,name:row.name,raw:row.raw.slice(),fields:{ids:fields.ids.slice(),errors:fields.errors.slice()},boardId:String(board?.id??'')};
+   editorResult=null;showSave('');
+   $('editTitle').textContent='Modifica date — '+row.name;$('editSubtitle').textContent=demoMode?'Anteprima: salvataggio solo in questa sessione.':row.list;
+   for(let i=0;i<6;i++)$('d'+i).value=C.isoDay(C.toDay(row.raw[i]));
+   updateEditor();if(!dialog.open)dialog.showModal();
+ }
+ const formRaw=()=>Array.from({length:6},(_,i)=>$('d'+i).value||null);
+ function updateEditor(){
+   if(!editing)return;
+   const raw=formRaw(),plan=C.plan(raw),msg=$('editorMsg'),summary=$('editorSummary');
+   summary.replaceChildren(el('div','summary-title','Anteprima fasi'));
+   if(!plan.issue){
+     const range={start:plan.dates[0],end:plan.dates[5]+1},mini=el('div','mini-chart');
+     for(const s of plan.segments){if(s.end>s.start){const b=el('div','mini-phase '+s.cls);b.style.left=pct(s.start,range)+'%';b.style.width=(pct(s.end,range)-pct(s.start,range))+'%';mini.append(b)}}
+     summary.append(mini);
+     for(const s of plan.segments){const line=el('div','detailrow'),label=el('span','',s.name+(s.cls==='gara'&&s.automatic?' (automatica)':''));line.append(label,el('b','',C.segmentSummary(s)));summary.append(line)}
+   }else summary.append(el('p','editor-meta','Completa e correggi le date per vedere la pianificazione.'));
+   let message='',kind='';
+   if(editorResult){message=editorResult.text;kind=editorResult.bad?'bad':'good'}
+   else if(fields.errors.length||editing.fields.errors.length){message='Configura prima i quattro campi personalizzati Data della bacheca.';kind='bad'}
+   else if(plan.issue){message=plan.issue;kind='bad'}
+   else if(!demoMode&&!writeAllowed){message='Il tuo account non ha permessi di modifica in questa bacheca.';kind='bad'}
+   else if(!demoMode&&!configured){message='Modifica non disponibile: configura OAuth 2.0 e config.js come indicato nella guida.';kind='bad'}
+   else if(!demoMode&&!authReady){message='Autorizza le modifiche per salvare nella scheda Trello.'}
+   msg.textContent=message;msg.hidden=!message;msg.className='editor-msg '+kind;
+   $('editorMeta').textContent=demoMode?'Le modifiche dimostrative non vengono inviate a Trello.':'Saranno aggiornate solo le date cambiate. Gli orari già presenti vengono conservati quando possibile; le nuove date usano le 12:00 (Europa/Roma).';
+   const changed=raw.some((v,i)=>C.toDay(v)!==C.toDay(editing.raw[i])||(i===3&&C.empty(v)!==C.empty(editing.raw[i])));
+   $('editSave').disabled=saving||!!plan.issue||!!fields.errors.length||!!editing.fields.errors.length||(!demoMode&&(!configured||!authReady||!writeAllowed))||!changed;
+   $('editSave').textContent=saving?'Salvataggio…':demoMode?'Salva nell’anteprima':'Salva date su Trello';
+   $('editorAuth').hidden=demoMode||!configured||authReady||!writeAllowed;$('editorAuth').disabled=authBusy||saving;$('editorAuth').textContent=authBusy?'Connessione…':'Autorizza modifiche';
+   for(let i=0;i<6;i++)$('d'+i).disabled=saving;
+   $('clearGara').disabled=saving;$('editCancel').disabled=saving;$('editClose').disabled=saving;
+ }
+ function closeEditor(){if(!saving&&dialog.open){dialog.close();editing=null;editorResult=null}}
+ function applyRemote(id,remote){
+   const row=rows.find(r=>r.id===id);if(!row||!remote)return;
+   const merged={...row.card,...remote};
+   // REST returns only the dates during save verification. Keep the title, URL and list.
+   const ln=new Map(lists.map(l=>[String(l.id),String(l.name)]));
+   rows=rows.map(r=>r.id===id?C.makeRow(merged,fields,ln):r).sort(C.sortRows);render();
+ }
+ function makeRequest(accessToken){
+   return async(method,path,body)=>{
+     // The access token is never stored, printed or sent to the static host.
+     const options={method,headers:{Authorization:'Bearer '+accessToken,Accept:'application/json'},cache:'no-store',credentials:'omit',redirect:'error'};
+     if(body!==undefined){options.headers['Content-Type']='application/json';options.body=JSON.stringify(body)}
+     let response;try{response=await fetch('https://api.trello.com/1/'+path,options)}catch{throw new Error('Errore di rete o connessione all’API Trello.')}
+     if(!response.ok){
+       const e=new Error(response.status===401?'Autorizzazione scaduta: ricollega OAuth.':response.status===403?'Permesso di scrittura negato: verifica OAuth e il tuo ruolo.':response.status===429?'Limite temporaneo delle richieste Trello. Riprova più tardi.':'Trello ha risposto con errore '+response.status+'.');
+       e.status=response.status;throw e;
+     }
+     if(method==='GET')return response.json();
+     return true;
+   };
+ }
+ async function saveEditor(event){
+   event.preventDefault();if(!editing||saving||$('editSave').disabled)return;
+   const savedEdit=editing,raw=formRaw(),p=C.plan(raw);if(p.issue)return;
+   saving=true;editorResult=null;updateEditor();
+   try{
+     if(demoMode){
+       const card=demoCards.find(c=>c.id===savedEdit.id);
+       card.start=raw[0];card.due=raw[5];card.customFieldItems=raw.slice(1,5).map((date,i)=>({idCustomField:'f'+i,value:{date}}));
+       await load();showSave('Date salvate nell’anteprima (nessuna modifica reale).');
+     }else{
+       // Acquire a valid token immediately before saving; the SDK handles refresh.
+       const accessToken=await oauth.getAccessToken();
+       if(!accessToken){setAuth('Autorizzazione scaduta · autorizza nuovamente');throw new Error('OAuth non collegato.')}
+       const result=await W.save(makeRequest(accessToken),{boardId:savedEdit.boardId,cardId:savedEdit.id,baseline:savedEdit.raw,fields:savedEdit.fields,requested:raw});
+       applyRemote(savedEdit.id,result.card);
+       showSave(result.changed.length?'Date salvate e verificate su Trello: '+result.changed.join(', ')+'.':'Nessuna data modificata.');
+     }
+     saving=false;closeEditor();
+   }catch(error){
+     if(error?.status===401||error?.status===403)setAuth('Verifica o rinnova l’autorizzazione OAuth.');
+     if(error?.current)applyRemote(savedEdit.id,error.current);
+     editorResult={bad:true,text:(error?.message||'Salvataggio non riuscito.')+' '+(error?.attempted?'Chiudi l’editor, aggiorna i dati e controlla i valori effettivi prima di riprovare.':'')};
+     // After a partial attempt, force reopening on the actual snapshot; never retry the old baseline.
+     if(error?.attempted){showSave(editorResult.text,true);saving=false;closeEditor();refreshPending=true}
+   }finally{
+     saving=false;if(dialog.open)updateEditor();
+     if(refreshPending){refreshPending=false;setTimeout(load,300)}
+   }
+ }
+ function registerControls(){
+   $('search').addEventListener('input',e=>{state.search=e.target.value;render()});
+   $('listFilter').addEventListener('change',e=>{state.list=e.target.value;render()});
+   $('scale').addEventListener('change',e=>{state.scale=e.target.value;render()});
+   $('onlyComplete').addEventListener('change',e=>{state.onlyComplete=e.target.checked;render()});
+   $('refresh').addEventListener('click',()=>{showSave('');load()});
+   $('authButton').addEventListener('click',authorize);$('editorAuth').addEventListener('click',authorize);
+   $('today').addEventListener('click',()=>{if(lastRange){const pos=pct(C.todayDay(),lastRange)/100*lastWidth;$('scroll').scrollTo({left:Math.max(0,pos-150),behavior:'smooth'})}});
+   for(let i=0;i<6;i++)$('d'+i).addEventListener('input',()=>{editorResult=null;updateEditor()});
+   $('clearGara').addEventListener('click',()=>{$('d3').value='';editorResult=null;updateEditor()});
+   $('editClose').addEventListener('click',closeEditor);$('editCancel').addEventListener('click',closeEditor);
+   $('editForm').addEventListener('submit',saveEditor);
+   dialog.addEventListener('cancel',e=>{if(saving)e.preventDefault();else{editing=null;editorResult=null}});
+   let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(board)render()},160)});
+ }
+ function loadScript(src){
+   return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=resolve;s.onerror=()=>reject(new Error('Script non disponibile'));document.head.append(s)});
+ }
+ async function sdk(){
+   if(!window.TrelloPowerUp)await loadScript('https://p.trellocdn.com/power-up.min.js');
+   if(!window.TrelloPowerUp)throw new Error('SDK assente');return window.TrelloPowerUp;
+ }
+ async function config(){
+   if(!window.TIMELINE_CONFIG)try{const u=new URL('config.js',location.href);u.searchParams.set('v',String(Date.now()));await loadScript(u.href)}catch{}
+   const id=String(window.TIMELINE_CONFIG?.clientId??'').trim();
+   if(!id||id==='INCOLLA_QUI_IL_CLIENT_ID'||id.length>512)return null;
+   return {clientId:id,redirectUri:new URL('oauth-callback.html',location.href).href};
+ }
+ async function init(){
+   if(demoMode){$('demoTag').hidden=false;registerControls();await load();return}
+   try{
+     if(connectorMode){
+       app.hidden=true;const api=await sdk(),base=new URL('./',location.href);
+       api.initialize({'board-buttons':()=>[{icon:{dark:new URL('icon-light.svg',base).href,light:new URL('icon-dark.svg',base).href},text:'Timeline commesse',condition:'signedIn',callback:t=>t.modal({title:'Timeline commesse',url:new URL('index.html?view=timeline',base).href,fullscreen:true})}]});
+       return;
+     }
+     registerControls();
+     const [api,conf]=await Promise.all([sdk(),config()]);
+     client=conf?api.iframe(conf):api.iframe();
+     try{if(typeof client.memberCanWriteToModel==='function')writeAllowed=client.memberCanWriteToModel('board')!==false}catch{}
+     if(conf){try{oauth=client.getOAuth2ApiClient();configured=!!oauth}catch{}}
+     if(!writeAllowed)setAuth('Sola lettura · non hai permessi di modifica sulla bacheca.');
+     else if(!configured)setAuth('Sola lettura · OAuth 2.0 non configurato (verifica config.js).');
+     else{setAuth('Verifica autorizzazione OAuth…');refreshAuth()}
+     client.render(()=>load());
+   }catch{
+     app.hidden=false;$('boardName').textContent='Connessione Trello non disponibile';
+     showNotice('Impossibile inizializzare il Power-Up. Verifica che il connettore sia HTTPS e che Trello possa caricare il suo SDK.',true);$('grid').replaceChildren(el('div','empty','Nessun dato reale caricato.'));
+   }
+ }
+ init();
 })();
 </script>
 </body>
