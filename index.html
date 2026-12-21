@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Timeline commesse · v2.1</title>
+<title>Timeline commesse · v2.2</title>
 <style>
 :root{color-scheme:light;--bg:#f4f6fa;--surface:#fff;--ink:#17283b;--muted:#607187;--line:#dce4ec;--soft:#eef3f8;--blue:#2768c9;--orange:#b9570b;--green:#16784e;--purple:#7936bc;--today:#b62a67;--label-width:245px}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:var(--ink);background:var(--bg);font:14px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #65a2fa;outline-offset:2px}a{color:inherit}h1,h2,p{margin:0}button{border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-weight:650;min-height:38px;padding:8px 13px}button:hover{background:var(--soft)}button:disabled{opacity:.55;cursor:not-allowed}
@@ -22,7 +22,17 @@ dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(760px
 @media(max-width:680px){.header-actions{align-items:flex-start}.header-actions .actions{justify-content:flex-start}.auth-status{text-align:left}.date-grid{grid-template-columns:1fr}.editor{padding:15px}.editor-head h2{font-size:19px}}
 @media(prefers-color-scheme:dark){:root{--purple:#8b4bc9}.auth-status.ok{color:#75d39e}.editor-msg.bad{background:#522d36;color:#ffd9df}.editor-msg.good,.notice.success{background:#224b36;color:#bce9cc;border-color:#367051}.labels .edit,.clear-gara{color:#8ab7ff}}
 /* Controlli di stampa (non vengono inclusi nella stampa). */
-.print-control{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.print-settings{display:flex;flex-direction:column;gap:8px;margin:0 0 18px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:9px}
+.print-control{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.print-control .control{min-width:120px;flex:0 1 auto}
+.print-control .year-field{min-width:96px;width:104px}
+.print-dates{display:flex;gap:10px;flex-wrap:wrap}
+.print-dates .control{min-width:140px}
+.print-control button{align-self:flex-end;height:39px}
+.print-hint{color:var(--muted);font-size:12px;line-height:1.4}
+.print-hint.bad{color:#932d3c}
+@media(prefers-color-scheme:dark){.print-hint.bad{color:#ffd9df}}
+@media(max-width:680px){.print-control .control{flex:1;min-width:120px}.print-dates{flex-basis:100%}.print-control button{width:100%}}
 .print-control select{height:38px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:0 8px;font-size:13px;font-weight:600}
 .print-fallback{margin:7px 0;font-size:13px;color:var(--muted)}
 .print-fallback a{font-weight:700;color:var(--blue)}
@@ -33,12 +43,10 @@ dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(760px
 <main id="app">
   <header class="header">
     <div><h1 class="title">Timeline commesse</h1><p class="subtitle" id="boardName">Caricamento…</p><p class="demo" id="demoTag" hidden>Anteprima · dati dimostrativi, non collegata a Trello</p></div>
-    <div class="header-actions"><div class="actions"><button id="authButton" type="button" hidden>Autorizza modifiche</button><button id="refresh" type="button">Aggiorna dati</button><div class="print-control"><select id="printFormat" aria-label="Formato di stampa" title="Formato di stampa"><option value="A3" selected>A3 orizzontale</option><option value="A4">A4 orizzontale</option></select><button id="printButton" type="button" disabled>Stampa / PDF</button></div></div><p id="authStatus" class="auth-status" role="status" hidden></p></div>
+    <div class="header-actions"><div class="actions"><button id="authButton" type="button" hidden>Autorizza modifiche</button><button id="refresh" type="button">Aggiorna dati</button></div><p id="authStatus" class="auth-status" role="status" hidden></p></div>
   </header>
   <div class="notice" id="notice" role="status" hidden></div>
   <div id="saveNotice" class="notice" role="status" hidden></div>
-  <div id="printStatus" class="notice" role="status" hidden></div>
-  <p id="printFallback" class="print-fallback" hidden><a id="printDownload">Scarica la pagina di stampa HTML</a> e aprila nel browser per stampare o salvare in PDF.</p>
   <div class="controls">
     <div class="control search"><label for="search">Cerca commessa</label><input id="search" type="search" placeholder="Nome della scheda"></div>
     <div class="control"><label for="listFilter">Lista Trello</label><select id="listFilter"><option value="">Tutte le liste</option></select></div>
@@ -46,6 +54,21 @@ dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(760px
     <div class="control check"><input id="onlyComplete" type="checkbox"><label for="onlyComplete">Solo commesse pianificate</label></div>
     <button id="today" type="button">Oggi</button>
   </div>
+  <section class="print-settings" aria-label="Opzioni di stampa">
+    <div class="print-control">
+      <div class="control"><label for="printMode">Intervallo di stampa</label><select id="printMode"><option value="all" selected>Intera timeline</option><option value="year">Singolo anno</option><option value="custom">Periodo personalizzato</option></select></div>
+      <div class="control year-field" id="printYearGroup" hidden><label for="printYear">Anno</label><input id="printYear" type="number" min="1900" max="2200" step="1" inputmode="numeric" disabled></div>
+      <div class="print-dates" id="printDatesGroup" hidden>
+        <div class="control"><label for="printStart">Dal (incluso)</label><input id="printStart" type="date" min="1900-01-01" max="2200-12-31" disabled></div>
+        <div class="control"><label for="printEnd">Al (incluso)</label><input id="printEnd" type="date" min="1900-01-01" max="2200-12-31" disabled></div>
+      </div>
+      <div class="control"><label for="printFormat">Formato di stampa</label><select id="printFormat"><option value="A3" selected>A3 orizzontale</option><option value="A4">A4 orizzontale</option></select></div>
+      <button id="printButton" class="primary" type="button" disabled>Stampa / PDF</button>
+    </div>
+    <p id="printHint" class="print-hint" role="status">Le opzioni di stampa non modificano la timeline o le date delle schede.</p>
+    <div id="printStatus" class="notice" role="status" hidden></div>
+    <p id="printFallback" class="print-fallback" hidden><a id="printDownload">Scarica la pagina di stampa HTML</a> e aprila nel browser per stampare o salvare in PDF.</p>
+  </section>
   <div class="stats" aria-live="polite">
     <div class="stat"><strong id="total">–</strong> commesse visibili</div>
     <div class="stat"><strong id="scheduled">–</strong> pianificate</div>
@@ -268,12 +291,48 @@ const TimelinePrint = (() => {
  // All Trello-controlled text is inserted only as escaped HTML text or attributes.
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function paperFor(format){return format==='A4'?PAPERS.A4:PAPERS.A3}
- function rangeFor(rows,requested,format,now=C.todayDay()){
+ // Intervals are half-open in the engine; both dates entered by the user are inclusive.
+ function periodFor(mode,values={}){
+   if(mode==='all'||!mode)return null;
+   let from,to,label;
+   if(mode==='year'){
+     const y=String(values.year??'').trim();
+     if(!/^\d{4}$/.test(y)||+y<1900||+y>2200)throw new Error('Inserisci un anno valido tra 1900 e 2200.');
+     from=y+'-01-01';to=y+'-12-31';label='Anno '+y;
+   }else if(mode==='custom'){
+     from=String(values.start??'');to=String(values.end??'');label='Periodo personalizzato';
+   }else throw new Error('Seleziona un intervallo di stampa valido.');
+   const a=/^\d{4}-\d{2}-\d{2}$/.test(from)?C.toDay(from):null,b=/^\d{4}-\d{2}-\d{2}$/.test(to)?C.toDay(to):null;
+   if(a===null||b===null)throw new Error('Inserisci entrambe le date di stampa (dal 1900 al 2200).');
+   if(a>b)throw new Error('La data Dal deve precedere o coincidere con la data Al.');
+   return {start:a,end:b+1,label,mode,suffix:mode==='year'?from.slice(0,4):from+'_'+to};
+ }
+ function selectRows(rows,period){
+   if(!period)return {rows,incomplete:0,outside:0};
+   const selected=[];let incomplete=0,outside=0;
+   for(const row of rows){
+     if(!row.segments.length){incomplete++;continue}
+     if(row.dates[0]<period.end&&row.dates[5]>=period.start)selected.push(row);
+     else outside++;
+   }
+   return {rows:selected,incomplete,outside};
+ }
+ function scopeNote(selection){
+   const parts=[];
+   if(selection.outside)parts.push(selection.outside+' fuori periodo');
+   if(selection.incomplete)parts.push(selection.incomplete+' con date mancanti o non valide, escluse dalla stampa parziale');
+   return parts.join(' · ');
+ }
+ function rangeFor(rows,requested,format,now=C.todayDay(),period=null){
    const paper=paperFor(format);let scale=SCALES.includes(requested)?requested:'months';
-   let r=C.timelineRange(rows,scale,now);
+   // Use the existing calendar tick generator, explicitly driven by the requested bounds.
+   // The synthetic row is never rendered or written to Trello.
+   const basis=period?[{segments:[true],dates:[period.start,null,null,null,null,period.end-1]}]:rows;
+   const compute=scale=>C.timelineRange(basis,scale,now);
+   let r=compute(scale);
    // Coarsen only the printed axis when too many labels would be illegible on paper.
    while(r.ticks.length>paper.maxTicks&&r.scale!=='years'){
-     scale=SCALES[SCALES.indexOf(r.scale)+1];r=C.timelineRange(rows,scale,now);
+     scale=SCALES[SCALES.indexOf(r.scale)+1];r=compute(scale);
    }
    let grouped=false;
    if(r.ticks.length>paper.maxTicks){
@@ -284,7 +343,15 @@ const TimelinePrint = (() => {
      }
      r={...r,ticks};grouped=true;
    }
-   return {...r,adapted:r.scale!==requested||grouped,grouped};
+   if(period){
+     const dayLabel=new Intl.DateTimeFormat('it-IT',{timeZone:'UTC',day:'2-digit',month:'short'});
+     const ticks=r.ticks.filter(t=>t.start<period.end&&t.end>period.start).map(t=>{
+       const start=Math.max(t.start,period.start),end=Math.min(t.end,period.end);
+       return {...t,start,end,label:r.scale==='weeks'&&start!==t.start?dayLabel.format(new Date(start*86400000)):t.label};
+     });
+     r={...r,start:period.start,end:period.end,ticks};
+   }
+   return {...r,adapted:r.scale!==requested||grouped,grouped,partial:!!period};
  }
  const percent=(day,r)=>Math.max(0,Math.min(100,(day-r.start)/(r.end-r.start)*100));
  const pct=(day,r)=>percent(day,r).toFixed(5)+'%';
@@ -304,32 +371,38 @@ const TimelinePrint = (() => {
    if(valid){
      for(const s of row.segments){
        if(!CLASSES.includes(s.cls)||!Number.isFinite(s.start)||!Number.isFinite(s.end)||s.end<=s.start)continue;
-       const ratio=percent(s.end,range)-percent(s.start,range),available=(paper.width-2*paper.margin-paper.labelWidth)*ratio/100;
+       const start=Math.max(s.start,range.start),end=Math.min(s.end,range.end);
+       if(end<=start)continue; // fully outside: do not draw tiny zero-width remnants
+       const ratio=percent(end,range)-percent(start,range),available=(paper.width-2*paper.margin-paper.labelWidth)*ratio/100;
        const full=SHORT[s.cls]+(s.cls==='gara'&&s.automatic?' (auto)':'');
        const text=available>=((full.length*1.35)+3)?full:available>=12?({project:'Prog.',permit:'Attesa',gara:'Gara',site:'Cant.'}[s.cls]):'';
-       phases+='<div class="phase '+s.cls+'" style="left:'+pct(s.start,range)+';width:'+width(s.start,s.end,range)+'" title="'+esc(full+': '+C.segmentSummary(s))+'">'+esc(text)+'</div>';
+       phases+='<div class="phase '+s.cls+'" style="left:'+pct(start,range)+';width:'+width(start,end,range)+'" title="'+esc(full+': '+C.segmentSummary(s)+(start!==s.start||end!==s.end?' · porzione stampata: '+C.showDay(start)+' – '+C.showDay(end-1):''))+'">'+esc(text)+'</div>';
      }
+     if(!phases)phases='<div class="issue">Nessuna fase attiva nel periodo (intervallo tra le fasi).</div>';
    }else phases='<div class="issue">'+esc(row.issue||'Date da verificare')+'</div>';
    return '<tr class="job-row"><td class="job">'+name+'</td><td class="timeline"><div class="track">'+ticksHTML(range,false,now)+phases+'</div></td></tr>';
  }
  function documentFor(rows,options={}){
    const paper=paperFor(options.format),now=Number.isFinite(options.now)?options.now:C.todayDay();
    const requested=SCALES.includes(options.scale)?options.scale:'months';
-   const range=rangeFor(rows,requested,paper.size,now);
+   const periodOption=options.period||null,selection=selectRows(rows,periodOption);
+   rows=selection.rows;
+   const range=rangeFor(rows,requested,paper.size,now,periodOption);
    const name=String(options.boardName||'Bacheca Trello');
-   const period=C.showDay(range.start)+' – '+C.showDay(range.end-1);
+   const period=(periodOption?periodOption.label+' · ':'')+C.showDay(range.start)+' – '+C.showDay(range.end-1);
    const complete=rows.filter(r=>r.segments.length).length;
    const filters=[];
    if(options.search)filters.push('Ricerca: '+options.search);
    if(options.listName)filters.push('Lista: '+options.listName);
    if(options.onlyComplete)filters.push('Solo commesse pianificate');
    const scope=filters.length?filters.join(' · '):'Tutte le commesse aperte';
+   const exclusions=scopeNote(selection);
    const todayVisible=now>=range.start&&now<range.end;
    const scale=(range.grouped?'Anni raggruppati':SCALE_NAMES[range.scale])+(range.adapted?' (adattata per la stampa)':'');
    const legend='<div class="legend"><span><i class="swatch project"></i>Progettazione</span><span><i class="swatch permit"></i>Attesa autorizzazioni</span><span><i class="swatch gara"></i>Gara (sovrapponibile)</span><span><i class="swatch site"></i>Cantiere</span>'+(todayVisible?'<span><i class="swatch today"></i>Oggi</span>':'')+'</div>';
-   const footer='Le date di passaggio non sono contate due volte. La scadenza è inclusa. Gara: il livello inferiore indica un intervallo che può sovrapporsi.';
-   const title='Timeline commesse – '+name+' – '+paper.size;
-   const bodyRows=rows.length?rows.map(r=>rowHTML(r,range,paper,now)).join(''):'<tr class="job-row"><td colspan="2" class="empty">Nessuna commessa corrisponde ai filtri.</td></tr>';
+   const footer='Le date di passaggio non sono contate due volte. La scadenza è inclusa. Gara: il livello inferiore indica un intervallo che può sovrapporsi.'+(periodOption?' Le barre sono limitate al periodo scelto; le date accanto alla commessa indicano la durata originale, non modificata.':'');
+   const title='Timeline commesse – '+name+' – '+paper.size+(periodOption?' – '+periodOption.label:'');
+   const bodyRows=rows.length?rows.map(r=>rowHTML(r,range,paper,now)).join(''):'<tr class="job-row"><td colspan="2" class="empty">'+esc(periodOption?'Nessuna commessa pianificata nel periodo selezionato.':'Nessuna commessa corrisponde ai filtri.')+'</td></tr>';
    return '<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>'+esc(title)+'</title><style>'+
     '@page{size:'+paper.size+' landscape;margin:'+paper.margin+'mm}'+
     '*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#eef2f6;color:#17283b;font-family:Arial,Helvetica,sans-serif;font-size:9pt;line-height:1.28;-webkit-print-color-adjust:exact;print-color-adjust:exact}button{font:600 14px Arial;cursor:pointer;background:#275fc4;color:white;border:0;border-radius:8px;padding:11px 16px}.toolbar{background:#fff;position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;padding:12px;border-bottom:1px solid #dce4ec}.toolbar p{margin:0;color:#526174;max-width:640px;font:13px/1.35 Arial}.view{overflow-x:auto;padding:16px}.report{background:#fff;width:'+(paper.width-2*paper.margin)+'mm;max-width:none;margin:0 auto;padding:0;box-shadow:0 2px 14px #25385120}.table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}.table col.label-col{width:'+paper.labelWidth+'mm}.table th,.table td{padding:0;text-align:left;vertical-align:middle}.table thead{display:table-header-group}.table tbody{display:table-row-group}.table tr{break-inside:avoid;page-break-inside:avoid}.headcell{background:#fff;padding:0 0 2.5mm!important;border-bottom:1px solid #c8d3df}.report-head{display:flex;align-items:flex-start;justify-content:space-between;gap:7mm}.report-title{font-size:10pt;font-weight:700;color:#527087;text-transform:uppercase;letter-spacing:.07em;margin:0 0 1mm}.board-name{font-size:19pt;line-height:1.1;margin:0;overflow-wrap:anywhere;word-break:normal}.report-meta{font-size:8pt;line-height:1.35;color:#46566b;text-align:right;min-width:40mm;overflow-wrap:anywhere}.period{font-size:10pt;font-weight:700;margin:2mm 0 0}.filter{font-size:8pt;color:#526174;font-weight:400;margin:1.5mm 0 0;overflow-wrap:anywhere}.demo-label{font-size:8pt;color:#8b4c00;font-weight:700;margin-top:1mm}.legend{display:flex;gap:3mm 6mm;align-items:center;flex-wrap:wrap;padding:2.5mm 0;font-size:8pt;font-weight:600}.legend span{display:inline-flex;align-items:center;gap:1.4mm;white-space:nowrap}.swatch{display:inline-block;width:3mm;height:3mm;border-radius:.6mm;border:.25mm solid currentColor}.swatch.today{width:.9mm;background:#b62a67;color:#b62a67}.project{background:#2768c9;color:#2768c9}.permit{background:#b9570b;color:#b9570b}.gara{background:#7936bc;color:#7936bc}.site{background:#16784e;color:#16784e}.axis-row th{background:#edf2f8;border-top:.25mm solid #c8d3df;border-bottom:.25mm solid #c8d3df}.axis-row .job-header{padding:1.6mm 2mm;font-size:9pt}.axis-track{height:8mm;position:relative;overflow:hidden}.track{height:14mm;position:relative;overflow:hidden}.tick{position:absolute;top:0;bottom:0;border-left:.18mm solid #ccd8e4;pointer-events:none}.tick-label{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 1.2mm;font-size:8pt;color:#344a61;font-weight:600}.today-line{position:absolute;top:0;bottom:0;border-left:.35mm solid #b62a67;pointer-events:none;z-index:3}.job-row td{border-bottom:.22mm solid #dce4ec;border-right:.22mm solid #dce4ec;background:#fff}.job-row td:first-child{border-left:.22mm solid #dce4ec}.job-row .job{padding:1.3mm 2mm;overflow-wrap:anywhere;word-break:normal}.job-name{font-weight:700;font-size:8.8pt;line-height:1.18}.job-list,.job-date{font-size:7.2pt;color:#526174;line-height:1.2;margin-top:.7mm}.phase{position:absolute;top:1.9mm;height:5mm;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-radius:.7mm;border:.2mm solid currentColor;color:#fff;font-size:7pt;font-weight:700;line-height:1;z-index:1}.phase.gara{top:8mm;height:4.3mm}.phase.project{border-color:#2768c9}.phase.permit{border-color:#b9570b}.phase.gara{border-color:#7936bc}.phase.site{border-color:#16784e}.issue{position:absolute;left:2mm;right:2mm;top:50%;transform:translateY(-50%);font-size:8pt;background:#fff3dd;border:.2mm solid #e8c894;border-radius:.7mm;color:#704b12;padding:1mm 1.5mm;overflow-wrap:anywhere}.empty{padding:5mm!important;color:#526174}.footnote{font-size:7.5pt;color:#526174;margin:2.5mm 0 0;overflow-wrap:anywhere}'+
@@ -337,11 +410,11 @@ const TimelinePrint = (() => {
     '</style></head><body>'+
     '<div class="toolbar"><button type="button" id="printNow">Stampa / Salva PDF</button><p>'+esc(paper.size+' orizzontale · nella finestra di stampa scegli la carta corretta, abilita la grafica di sfondo e disattiva intestazioni e piè di pagina del browser. Per il PDF scegli Salva come PDF.')+'</p></div>'+
     '<div class="view"><main class="report"><table class="table" aria-label="Cronoprogramma commesse"><colgroup><col class="label-col"><col></colgroup><thead>'+
-    '<tr><th colspan="2" class="headcell"><div class="report-head"><div><p class="report-title">Timeline commesse</p><h1 class="board-name">'+esc(name)+'</h1><p class="period">'+esc(period)+'</p><p class="filter">'+esc(scope)+'</p>'+(options.demo?'<p class="demo-label">Anteprima · dati dimostrativi</p>':'')+'</div><div class="report-meta">'+esc(paper.size+' orizzontale')+'<br>'+esc(rows.length+' commesse · '+complete+' pianificate')+'<br>'+esc(scale)+'<br>'+esc('Stampa del '+C.showDay(now))+'</div></div></th></tr>'+
+    '<tr><th colspan="2" class="headcell"><div class="report-head"><div><p class="report-title">Timeline commesse</p><h1 class="board-name">'+esc(name)+'</h1><p class="period">'+esc(period)+'</p><p class="filter">'+esc(scope)+'</p>'+(exclusions?'<p class="filter">'+esc(exclusions)+'</p>':'')+(options.demo?'<p class="demo-label">Anteprima · dati dimostrativi</p>':'')+'</div><div class="report-meta">'+esc(paper.size+' orizzontale')+'<br>'+esc(rows.length+' commesse · '+complete+' pianificate')+'<br>'+esc(scale)+'<br>'+esc('Stampa del '+C.showDay(now))+'</div></div></th></tr>'+
     '<tr><th colspan="2">'+legend+'</th></tr><tr class="axis-row"><th class="job-header">Commessa / lista</th><th><div class="axis-track">'+ticksHTML(range,true,now)+'</div></th></tr></thead><tbody>'+bodyRows+'</tbody></table><p class="footnote">'+esc(footer)+'</p></main></div>'+
     '<script>document.getElementById("printNow").addEventListener("click",function(){window.print()});<\/script></body></html>';
  }
- return {paperFor,rangeFor,documentFor,esc};
+ return {paperFor,periodFor,selectRows,scopeNote,rangeFor,documentFor,esc};
 })();
 </script>
 <script>
@@ -355,7 +428,7 @@ const TimelinePrint = (() => {
  let board=null,rows=[],lists=[],fields={ids:[],errors:[]},loading=false,refreshPending=false,lastRange=null,lastWidth=0;
  let editing=null,saving=false,editorResult=null;
  const state={search:'',list:'',scale:'months',onlyComplete:false};
- let printUrl=null;
+ let printUrl=null,printDefaultsSet=false;
  const demoDefinitions=C.FIELDS.map((name,i)=>({id:'f'+i,name,type:'date'}));
  const demoLists=[{id:'a',name:'Commesse in corso'},{id:'b',name:'Da avviare'}];
  const demoCards=[
@@ -363,7 +436,7 @@ const TimelinePrint = (() => {
   ['2','Residenza Belvedere','a','2027-02-01','2027-03-19','2027-05-01','2027-03-01','2027-05-10','2027-11-30'],
   ['3','Palazzo Aurora','b','2027-03-15','2027-05-01','2027-05-25','2027-06-01','2027-06-21','2027-10-25'],
   ['4','Studio Centro Storico','b','2027-02-15',null,null,null,null,'2027-07-15'],
-  ['5','Ampliamento Officina','a','2027-01-25','2027-03-08','2027-03-08',null,'2027-04-16','2027-07-30']
+  ['5','Ampliamento Officina','a','2027-01-25','2027-03-08','2027-03-08',null,'2027-04-16','2028-07-30']
  ].map(([id,name,idList,start,design,arrival,bid,site,due])=>({id,name,idList,start,due,customFieldItems:[design,arrival,bid,site].map((date,i)=>({idCustomField:'f'+i,value:{date}}))}));
  const scope=['read:board:trello','write:board:trello'];
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
@@ -397,12 +470,12 @@ const TimelinePrint = (() => {
    board=b;lists=ls;fields=C.findFields(b.customFields);
    const ln=new Map(lists.map(l=>[String(l.id),String(l.name)]));
    rows=cs.filter(c=>c&&!c.closed).map(c=>C.makeRow(c,fields,ln)).sort(C.sortRows);
-   $('boardName').textContent=String(b.name||'Bacheca Trello')+' · v2.1';
+   $('boardName').textContent=String(b.name||'Bacheca Trello')+' · v2.2';
    const sel=$('listFilter'),current=state.list;sel.replaceChildren(new Option('Tutte le liste',''));
    for(const l of lists)sel.add(new Option(String(l.name),String(l.id)));
    state.list=lists.some(l=>String(l.id)===current)?current:'';sel.value=state.list;
    showNotice(fields.errors.length?fields.errors.join(' · ')+'. Rinomina il campo Inizio autorizzazioni e aggiungi i nuovi campi Data, poi aggiorna.':'');
-   render();if(dialog.open)updateEditor();
+   initPrintDefaults();render();invalidatePrint();if(dialog.open)updateEditor();
  }
  async function load(){
    if(demoMode){snapshot({id:'demo',name:'Commesse dimostrative',customFields:demoDefinitions},demoCards,demoLists);return}
@@ -439,8 +512,7 @@ const TimelinePrint = (() => {
    const visible=filteredRows(),valid=visible.filter(r=>r.segments.length);
    $('total').textContent=visible.length;$('scheduled').textContent=valid.length;$('unscheduled').textContent=visible.length-valid.length;
    const range=C.timelineRange(visible,state.scale),now=C.todayDay(),scroll=$('scroll');
-   $('printButton').disabled=!board||visible.length===0;
-   $('printButton').title=visible.length?'Apri la vista di stampa di tutte le commesse filtrate':'Nessuna commessa da stampare';
+   updatePrintControls(visible);
    const labelWidth=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--label-width'))||245;
    const perTick=range.scale==='weeks'?68:range.scale==='months'?90:range.scale==='quarters'?112:115;
    const pixelWidth=Math.max(620,scroll.clientWidth-labelWidth-2,range.ticks.length*perTick),before=scroll.scrollLeft;
@@ -511,7 +583,7 @@ const TimelinePrint = (() => {
    const merged={...row.card,...remote};
    // REST returns only the dates during save verification. Keep the title, URL and list.
    const ln=new Map(lists.map(l=>[String(l.id),String(l.name)]));
-   rows=rows.map(r=>r.id===id?C.makeRow(merged,fields,ln):r).sort(C.sortRows);render();
+   rows=rows.map(r=>r.id===id?C.makeRow(merged,fields,ln):r).sort(C.sortRows);render();invalidatePrint();
  }
  function makeRequest(accessToken){
    return async(method,path,body)=>{
@@ -556,18 +628,50 @@ const TimelinePrint = (() => {
      if(refreshPending){refreshPending=false;setTimeout(load,300)}
    }
  }
-  function openPrint(){
+ function initPrintDefaults(){
+   if(printDefaultsSet)return;
+   const current=Number(C.isoDay(C.todayDay()).slice(0,4));
+   const planned=rows.filter(r=>r.segments.length),thisYear=TimelinePrint.periodFor('year',{year:current});
+   const year=planned.length&&!TimelinePrint.selectRows(planned,thisYear).rows.length?Number(C.isoDay(planned[0].dates[0]).slice(0,4)):current;
+   $('printYear').value=String(year);$('printStart').value=year+'-01-01';$('printEnd').value=year+'-12-31';
+   printDefaultsSet=true;
+ }
+ function currentPrintPeriod(){
+   return TimelinePrint.periodFor($('printMode').value||'all',{year:$('printYear').value,start:$('printStart').value,end:$('printEnd').value});
+ }
+ function updatePrintControls(visible=filteredRows()){
+   const mode=$('printMode').value||'all',year=mode==='year',custom=mode==='custom';
+   $('printYearGroup').hidden=!year;$('printYear').disabled=!year;
+   $('printDatesGroup').hidden=!custom;$('printStart').disabled=!custom;$('printEnd').disabled=!custom;
+   const button=$('printButton'),hint=$('printHint');let warning=false;
+   try{
+     const period=currentPrintPeriod(),selection=TimelinePrint.selectRows(visible,period),count=selection.rows.length;
+     button.disabled=!board||count===0;
+     button.title=count?'Apri la vista di stampa delle commesse selezionate':'Nessuna commessa da stampare';
+     const note=TimelinePrint.scopeNote(selection);
+     hint.textContent=!board?'Caricamento commesse…':(count?count+' '+(count===1?'commessa da stampare':'commesse da stampare'):period?'Nessuna commessa pianificata nel periodo selezionato.':'Nessuna commessa corrisponde ai filtri.')+(note?' · '+note:'')+(period?' · Solo la stampa viene ritagliata.':'');
+   }catch(error){
+     button.disabled=true;button.title='Controlla l’intervallo di stampa';hint.textContent=error.message;warning=true;
+   }
+   hint.classList.toggle('bad',warning);
+ }
+ function invalidatePrint(){
+   $('printFallback').hidden=true;notice('printStatus');updatePrintControls();
+ }
+ function openPrint(){
    if(!board||$('printButton').disabled)return;
    const visible=filteredRows();
-   if(!visible.length){notice('printStatus','Nessuna commessa da stampare.');return}
+   let period;
+   try{period=currentPrintPeriod()}catch(error){notice('printStatus',error.message,true);return}
+   if(!TimelinePrint.selectRows(visible,period).rows.length){notice('printStatus','Nessuna commessa da stampare.');return}
    const paper=TimelinePrint.paperFor($('printFormat').value);
    const listName=state.list?(lists.find(l=>String(l.id)===state.list)?.name||state.list):'';
    try{
      const html=TimelinePrint.documentFor(visible,{format:paper.size,boardName:board.name,scale:state.scale,
-       search:state.search,listName,onlyComplete:state.onlyComplete,demo:demoMode});
+       search:state.search,listName,onlyComplete:state.onlyComplete,demo:demoMode,period});
      if(printUrl)URL.revokeObjectURL(printUrl);
      printUrl=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
-     const fallback=$('printDownload');fallback.href=printUrl;fallback.download='timeline-commesse-'+paper.size+'.html';
+     const fallback=$('printDownload');fallback.href=printUrl;fallback.download='timeline-commesse-'+paper.size+(period?'-'+period.suffix:'')+'.html';
      // Provide a local fall-back regardless of browser popup policy. Never send the report to a server.
      $('printFallback').hidden=false;
      let opened=null;
@@ -579,12 +683,16 @@ const TimelinePrint = (() => {
    }
  }
  function registerControls(){
-   $('search').addEventListener('input',e=>{state.search=e.target.value;render()});
-   $('listFilter').addEventListener('change',e=>{state.list=e.target.value;render()});
-   $('scale').addEventListener('change',e=>{state.scale=e.target.value;render()});
-   $('onlyComplete').addEventListener('change',e=>{state.onlyComplete=e.target.checked;render()});
+   $('search').addEventListener('input',e=>{state.search=e.target.value;render();invalidatePrint()});
+   $('listFilter').addEventListener('change',e=>{state.list=e.target.value;render();invalidatePrint()});
+   $('scale').addEventListener('change',e=>{state.scale=e.target.value;render();invalidatePrint()});
+   $('onlyComplete').addEventListener('change',e=>{state.onlyComplete=e.target.checked;render();invalidatePrint()});
    $('refresh').addEventListener('click',()=>{showSave('');load()});
    $('printButton').addEventListener('click',openPrint);
+   for(const id of ['printMode','printYear','printStart','printEnd','printFormat']){
+     $(id).addEventListener('input',invalidatePrint);
+     $(id).addEventListener('change',invalidatePrint);
+   }
    $('authButton').addEventListener('click',authorize);$('editorAuth').addEventListener('click',authorize);
    $('today').addEventListener('click',()=>{if(lastRange){const pos=pct(C.todayDay(),lastRange)/100*lastWidth;$('scroll').scrollTo({left:Math.max(0,pos-150),behavior:'smooth'})}});
    for(let i=0;i<6;i++)$('d'+i).addEventListener('input',()=>{editorResult=null;updateEditor()});
