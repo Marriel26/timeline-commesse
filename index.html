@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Timeline commesse · v2.2</title>
+<title>Timeline commesse · v2.3</title>
 <style>
 :root{color-scheme:light;--bg:#f4f6fa;--surface:#fff;--ink:#17283b;--muted:#607187;--line:#dce4ec;--soft:#eef3f8;--blue:#2768c9;--orange:#b9570b;--green:#16784e;--purple:#7936bc;--today:#b62a67;--label-width:245px}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;color:var(--ink);background:var(--bg);font:14px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #65a2fa;outline-offset:2px}a{color:inherit}h1,h2,p{margin:0}button{border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-weight:650;min-height:38px;padding:8px 13px}button:hover{background:var(--soft)}button:disabled{opacity:.55;cursor:not-allowed}
@@ -37,6 +37,27 @@ dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(760px
 .print-fallback{margin:7px 0;font-size:13px;color:var(--muted)}
 .print-fallback a{font-weight:700;color:var(--blue)}
 @media(prefers-color-scheme:dark){.print-fallback a{color:#8ab7ff}}
+/* Filter by card assignees: native checkboxes and keyboard-accessible disclosure. */
+.control.members-control{min-width:210px;flex:0 1 235px}
+.member-filter{position:relative;min-width:0}
+.member-filter summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;height:39px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 10px;color:var(--ink);font-weight:550;min-width:0}
+.member-filter summary::-webkit-details-marker{display:none}
+.member-filter summary::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);margin:0 2px 4px 0;flex-shrink:0}
+.member-filter[open] summary::after{transform:rotate(225deg);margin:4px 2px 0 0}
+.member-filter summary:focus-visible{outline:3px solid #65a2fa;outline-offset:2px}
+.member-summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.member-panel{position:absolute;z-index:12;top:calc(100% + 5px);left:0;right:0;background:var(--surface);border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 26px #15273b30;padding:8px}
+.member-all{width:100%;text-align:left;min-height:32px;padding:5px 8px;font-size:13px;border:0;background:var(--soft)}
+.member-all[aria-pressed="true"]{font-weight:750;color:var(--blue)}
+.member-list{max-height:245px;overflow:auto;display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.member-list .member-option{display:flex;gap:8px;align-items:flex-start;padding:7px 5px;border-radius:6px;cursor:pointer;color:var(--ink);font-weight:500;line-height:1.35;font-size:13px;overflow-wrap:anywhere}
+.member-option:hover{background:var(--soft)}
+.member-list .member-choice{width:16px;height:16px;padding:0;margin:1px 0 0;flex:0 0 16px;accent-color:var(--blue)}
+.member-help{font-size:11px;color:var(--muted);padding:7px 5px 2px}
+.labels .assigned{font-size:11px;color:var(--muted);line-height:1.35;margin-top:4px;overflow-wrap:anywhere;white-space:normal}
+.labels .assigned.has-members{color:var(--ink);font-weight:550}
+@media(max-width:680px){.control.members-control{flex:1;min-width:190px}}
+@media(prefers-color-scheme:dark){.member-all[aria-pressed="true"]{color:#8ab7ff}}
 </style>
 </head>
 <body>
@@ -50,6 +71,16 @@ dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(760px
   <div class="controls">
     <div class="control search"><label for="search">Cerca commessa</label><input id="search" type="search" placeholder="Nome della scheda"></div>
     <div class="control"><label for="listFilter">Lista Trello</label><select id="listFilter"><option value="">Tutte le liste</option></select></div>
+    <div class="control members-control"><label id="memberFilterLabel">Membri assegnati</label>
+      <details class="member-filter" id="memberFilter">
+        <summary aria-labelledby="memberFilterLabel memberSummary"><span id="memberSummary" class="member-summary">Tutti i membri</span></summary>
+        <div class="member-panel">
+          <button type="button" class="member-all" id="memberAll" aria-pressed="true">Tutti i membri</button>
+          <div class="member-list" id="memberOptions" aria-label="Seleziona uno o più membri"></div>
+          <p class="member-help">Più selezioni: almeno uno dei membri scelti.</p>
+        </div>
+      </details>
+    </div>
     <div class="control"><label for="scale">Scala temporale</label><select id="scale"><option value="weeks">Settimane</option><option value="months" selected>Mesi</option><option value="quarters">Trimestri</option><option value="years">Anni</option></select></div>
     <div class="control check"><input id="onlyComplete" type="checkbox"><label for="onlyComplete">Solo commesse pianificate</label></div>
     <button id="today" type="button">Oggi</button>
@@ -69,6 +100,7 @@ dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(760px
     <div id="printStatus" class="notice" role="status" hidden></div>
     <p id="printFallback" class="print-fallback" hidden><a id="printDownload">Scarica la pagina di stampa HTML</a> e aprila nel browser per stampare o salvare in PDF.</p>
   </section>
+  <p id="memberNotice" class="notice" role="status" hidden></p>
   <div class="stats" aria-live="polite">
     <div class="stat"><strong id="total">–</strong> commesse visibili</div>
     <div class="stat"><strong id="scheduled">–</strong> pianificate</div>
@@ -278,6 +310,63 @@ const TimelineWrite = (() => {
 })();
 </script>
 <script id="print-core">
+// Assignee data comes from the documented Trello Power-Up "members" field.
+const TimelineMembers = (() => {
+ const NONE='',UNASSIGNED='Nessun membro assegnato';
+ const str=value=>typeof value==='string'?value.trim():'';
+ const idFor=value=>str(typeof value==='string'?value:value?.id);
+ function membersFor(card){
+   const data=Array.isArray(card?.members)?card.members:Array.isArray(card?.idMembers)?card.idMembers:null;
+   if(!data)return {ids:[],known:false};
+   return {ids:Array.from(new Set(data.map(idFor).filter(Boolean))),known:data.every(v=>!!idFor(v))};
+ }
+ function catalog(board,cards,previous=new Map(),selected=new Set()){
+   const records=new Map();
+   function add(value){
+     const id=idFor(value);if(!id)return;
+     const old=records.get(id)||{id,fullName:'',username:''};
+     // Retain names supplied by the SDK, including privacy-limited usernames.
+     const fullName=old.fullName||str(value?.fullName);
+     const username=old.username||str(value?.username);
+     records.set(id,{id,fullName,username});
+   }
+   for(const value of Array.isArray(board?.members)?board.members:[])add(value);
+   for(const card of cards.filter(c=>c&&!c.closed)){
+     const list=Array.isArray(card.members)?card.members:Array.isArray(card.idMembers)?card.idMembers:[];
+     list.forEach(add);
+   }
+   // Keep selected identities explicit even if removed at refresh; don't silently broaden the filter.
+   for(const id of selected)if(id!==NONE&&!records.has(id)){
+     const old=previous.get(id);
+     records.set(id,{id,fullName:old?.fullName||'',username:old?.username||'',unavailable:true});
+   }
+   const base=m=>m.fullName||(m.username?'@'+m.username:'Membro '+m.id.slice(-6));
+   const counts=new Map();
+   for(const m of records.values()){const key=base(m).toLocaleLowerCase('it');counts.set(key,(counts.get(key)||0)+1)}
+   for(const m of records.values()){
+     const name=base(m),duplicate=counts.get(name.toLocaleLowerCase('it'))>1;
+     m.label=name+(duplicate?' ('+(m.username?'@'+m.username:m.id.slice(-6))+')':'')+(m.unavailable?' (non più presente)':'');
+   }
+   return new Map([...records].sort((a,b)=>a[1].label.localeCompare(b[1].label,'it',{sensitivity:'base',numeric:true})||a[0].localeCompare(b[0])));
+ }
+ function decorate(row,card,roster){
+   const {ids,known}=membersFor(card);
+   const names=ids.map(id=>roster.get(id)?.label||'Membro '+id.slice(-6)).sort((a,b)=>a.localeCompare(b,'it',{sensitivity:'base'}));
+   const memberLabel=ids.length?'Membri: '+names.join(', ')+(known?'':' · altri dati non disponibili'):known?UNASSIGNED:'Membri non disponibili';
+   return {...row,memberIds:ids,membersKnown:known,memberLabel};
+ }
+ function matches(row,selected){
+   if(!selected.size)return true;
+   return (selected.has(NONE)&&row.membersKnown===true&&row.memberIds.length===0)||row.memberIds.some(id=>selected.has(id));
+ }
+ function selectionLabels(selected,roster){
+   const labels=[];
+   for(const [id,m] of roster)if(selected.has(id))labels.push(m.label);
+   if(selected.has(NONE))labels.push(UNASSIGNED);
+   return labels;
+ }
+ return {NONE,UNASSIGNED,membersFor,catalog,decorate,matches,selectionLabels};
+})();
 const TimelinePrint = (() => {
  const C=TimelineCore;
  const PAPERS={
@@ -366,6 +455,7 @@ const TimelinePrint = (() => {
    const valid=Array.isArray(row.segments)&&row.segments.length>0;
    let name='<div class="job-name">'+esc(row.name)+'</div>';
    if(row.list)name+='<div class="job-list">'+esc(row.list)+'</div>';
+   if(row.memberLabel)name+='<div class="job-members">'+esc(row.memberLabel)+'</div>';
    if(valid)name+='<div class="job-date">'+esc(C.showDay(row.dates[0])+' – '+C.showDay(row.dates[5]))+'</div>';
    let phases='';
    if(valid){
@@ -394,6 +484,7 @@ const TimelinePrint = (() => {
    const filters=[];
    if(options.search)filters.push('Ricerca: '+options.search);
    if(options.listName)filters.push('Lista: '+options.listName);
+   if(Array.isArray(options.memberNames)&&options.memberNames.length)filters.push('Membri (almeno uno): '+options.memberNames.join(', '));
    if(options.onlyComplete)filters.push('Solo commesse pianificate');
    const scope=filters.length?filters.join(' · '):'Tutte le commesse aperte';
    const exclusions=scopeNote(selection);
@@ -405,13 +496,13 @@ const TimelinePrint = (() => {
    const bodyRows=rows.length?rows.map(r=>rowHTML(r,range,paper,now)).join(''):'<tr class="job-row"><td colspan="2" class="empty">'+esc(periodOption?'Nessuna commessa pianificata nel periodo selezionato.':'Nessuna commessa corrisponde ai filtri.')+'</td></tr>';
    return '<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>'+esc(title)+'</title><style>'+
     '@page{size:'+paper.size+' landscape;margin:'+paper.margin+'mm}'+
-    '*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#eef2f6;color:#17283b;font-family:Arial,Helvetica,sans-serif;font-size:9pt;line-height:1.28;-webkit-print-color-adjust:exact;print-color-adjust:exact}button{font:600 14px Arial;cursor:pointer;background:#275fc4;color:white;border:0;border-radius:8px;padding:11px 16px}.toolbar{background:#fff;position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;padding:12px;border-bottom:1px solid #dce4ec}.toolbar p{margin:0;color:#526174;max-width:640px;font:13px/1.35 Arial}.view{overflow-x:auto;padding:16px}.report{background:#fff;width:'+(paper.width-2*paper.margin)+'mm;max-width:none;margin:0 auto;padding:0;box-shadow:0 2px 14px #25385120}.table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}.table col.label-col{width:'+paper.labelWidth+'mm}.table th,.table td{padding:0;text-align:left;vertical-align:middle}.table thead{display:table-header-group}.table tbody{display:table-row-group}.table tr{break-inside:avoid;page-break-inside:avoid}.headcell{background:#fff;padding:0 0 2.5mm!important;border-bottom:1px solid #c8d3df}.report-head{display:flex;align-items:flex-start;justify-content:space-between;gap:7mm}.report-title{font-size:10pt;font-weight:700;color:#527087;text-transform:uppercase;letter-spacing:.07em;margin:0 0 1mm}.board-name{font-size:19pt;line-height:1.1;margin:0;overflow-wrap:anywhere;word-break:normal}.report-meta{font-size:8pt;line-height:1.35;color:#46566b;text-align:right;min-width:40mm;overflow-wrap:anywhere}.period{font-size:10pt;font-weight:700;margin:2mm 0 0}.filter{font-size:8pt;color:#526174;font-weight:400;margin:1.5mm 0 0;overflow-wrap:anywhere}.demo-label{font-size:8pt;color:#8b4c00;font-weight:700;margin-top:1mm}.legend{display:flex;gap:3mm 6mm;align-items:center;flex-wrap:wrap;padding:2.5mm 0;font-size:8pt;font-weight:600}.legend span{display:inline-flex;align-items:center;gap:1.4mm;white-space:nowrap}.swatch{display:inline-block;width:3mm;height:3mm;border-radius:.6mm;border:.25mm solid currentColor}.swatch.today{width:.9mm;background:#b62a67;color:#b62a67}.project{background:#2768c9;color:#2768c9}.permit{background:#b9570b;color:#b9570b}.gara{background:#7936bc;color:#7936bc}.site{background:#16784e;color:#16784e}.axis-row th{background:#edf2f8;border-top:.25mm solid #c8d3df;border-bottom:.25mm solid #c8d3df}.axis-row .job-header{padding:1.6mm 2mm;font-size:9pt}.axis-track{height:8mm;position:relative;overflow:hidden}.track{height:14mm;position:relative;overflow:hidden}.tick{position:absolute;top:0;bottom:0;border-left:.18mm solid #ccd8e4;pointer-events:none}.tick-label{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 1.2mm;font-size:8pt;color:#344a61;font-weight:600}.today-line{position:absolute;top:0;bottom:0;border-left:.35mm solid #b62a67;pointer-events:none;z-index:3}.job-row td{border-bottom:.22mm solid #dce4ec;border-right:.22mm solid #dce4ec;background:#fff}.job-row td:first-child{border-left:.22mm solid #dce4ec}.job-row .job{padding:1.3mm 2mm;overflow-wrap:anywhere;word-break:normal}.job-name{font-weight:700;font-size:8.8pt;line-height:1.18}.job-list,.job-date{font-size:7.2pt;color:#526174;line-height:1.2;margin-top:.7mm}.phase{position:absolute;top:1.9mm;height:5mm;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-radius:.7mm;border:.2mm solid currentColor;color:#fff;font-size:7pt;font-weight:700;line-height:1;z-index:1}.phase.gara{top:8mm;height:4.3mm}.phase.project{border-color:#2768c9}.phase.permit{border-color:#b9570b}.phase.gara{border-color:#7936bc}.phase.site{border-color:#16784e}.issue{position:absolute;left:2mm;right:2mm;top:50%;transform:translateY(-50%);font-size:8pt;background:#fff3dd;border:.2mm solid #e8c894;border-radius:.7mm;color:#704b12;padding:1mm 1.5mm;overflow-wrap:anywhere}.empty{padding:5mm!important;color:#526174}.footnote{font-size:7.5pt;color:#526174;margin:2.5mm 0 0;overflow-wrap:anywhere}'+
+    '*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#eef2f6;color:#17283b;font-family:Arial,Helvetica,sans-serif;font-size:9pt;line-height:1.28;-webkit-print-color-adjust:exact;print-color-adjust:exact}button{font:600 14px Arial;cursor:pointer;background:#275fc4;color:white;border:0;border-radius:8px;padding:11px 16px}.toolbar{background:#fff;position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;padding:12px;border-bottom:1px solid #dce4ec}.toolbar p{margin:0;color:#526174;max-width:640px;font:13px/1.35 Arial}.view{overflow-x:auto;padding:16px}.report{background:#fff;width:'+(paper.width-2*paper.margin)+'mm;max-width:none;margin:0 auto;padding:0;box-shadow:0 2px 14px #25385120}.table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}.table col.label-col{width:'+paper.labelWidth+'mm}.table th,.table td{padding:0;text-align:left;vertical-align:middle}.table thead{display:table-header-group}.table tbody{display:table-row-group}.table tr{break-inside:avoid;page-break-inside:avoid}.headcell{background:#fff;padding:0 0 2.5mm!important;border-bottom:1px solid #c8d3df}.report-head{display:flex;align-items:flex-start;justify-content:space-between;gap:7mm}.report-title{font-size:10pt;font-weight:700;color:#527087;text-transform:uppercase;letter-spacing:.07em;margin:0 0 1mm}.board-name{font-size:19pt;line-height:1.1;margin:0;overflow-wrap:anywhere;word-break:normal}.report-meta{font-size:8pt;line-height:1.35;color:#46566b;text-align:right;min-width:40mm;overflow-wrap:anywhere}.period{font-size:10pt;font-weight:700;margin:2mm 0 0}.filter{font-size:8pt;color:#526174;font-weight:400;margin:1.5mm 0 0;overflow-wrap:anywhere}.demo-label{font-size:8pt;color:#8b4c00;font-weight:700;margin-top:1mm}.legend{display:flex;gap:3mm 6mm;align-items:center;flex-wrap:wrap;padding:2.5mm 0;font-size:8pt;font-weight:600}.legend span{display:inline-flex;align-items:center;gap:1.4mm;white-space:nowrap}.swatch{display:inline-block;width:3mm;height:3mm;border-radius:.6mm;border:.25mm solid currentColor}.swatch.today{width:.9mm;background:#b62a67;color:#b62a67}.project{background:#2768c9;color:#2768c9}.permit{background:#b9570b;color:#b9570b}.gara{background:#7936bc;color:#7936bc}.site{background:#16784e;color:#16784e}.axis-row th{background:#edf2f8;border-top:.25mm solid #c8d3df;border-bottom:.25mm solid #c8d3df}.axis-row .job-header{padding:1.6mm 2mm;font-size:9pt}.axis-track{height:8mm;position:relative;overflow:hidden}.track{height:14mm;position:relative;overflow:hidden}.tick{position:absolute;top:0;bottom:0;border-left:.18mm solid #ccd8e4;pointer-events:none}.tick-label{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 1.2mm;font-size:8pt;color:#344a61;font-weight:600}.today-line{position:absolute;top:0;bottom:0;border-left:.35mm solid #b62a67;pointer-events:none;z-index:3}.job-row td{border-bottom:.22mm solid #dce4ec;border-right:.22mm solid #dce4ec;background:#fff}.job-row td:first-child{border-left:.22mm solid #dce4ec}.job-row .job{padding:1.3mm 2mm;overflow-wrap:anywhere;word-break:normal}.job-name{font-weight:700;font-size:8.8pt;line-height:1.18}.job-list,.job-date,.job-members{font-size:7.2pt;color:#526174;line-height:1.2;margin-top:.7mm}.phase{position:absolute;top:1.9mm;height:5mm;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-radius:.7mm;border:.2mm solid currentColor;color:#fff;font-size:7pt;font-weight:700;line-height:1;z-index:1}.phase.gara{top:8mm;height:4.3mm}.phase.project{border-color:#2768c9}.phase.permit{border-color:#b9570b}.phase.gara{border-color:#7936bc}.phase.site{border-color:#16784e}.issue{position:absolute;left:2mm;right:2mm;top:50%;transform:translateY(-50%);font-size:8pt;background:#fff3dd;border:.2mm solid #e8c894;border-radius:.7mm;color:#704b12;padding:1mm 1.5mm;overflow-wrap:anywhere}.empty{padding:5mm!important;color:#526174}.footnote{font-size:7.5pt;color:#526174;margin:2.5mm 0 0;overflow-wrap:anywhere}'+
     '@media print{html,body{margin:0!important;padding:0!important;width:auto!important;height:auto!important;background:#fff!important}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.toolbar{display:none!important}.view{overflow:visible!important;margin:0!important;padding:0!important}.report{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;box-shadow:none!important}.table{width:100%!important;table-layout:fixed}.table thead{display:table-header-group!important}.table tr{break-inside:avoid;page-break-inside:avoid}.footnote{break-inside:avoid;page-break-inside:avoid}}'+
     '</style></head><body>'+
     '<div class="toolbar"><button type="button" id="printNow">Stampa / Salva PDF</button><p>'+esc(paper.size+' orizzontale · nella finestra di stampa scegli la carta corretta, abilita la grafica di sfondo e disattiva intestazioni e piè di pagina del browser. Per il PDF scegli Salva come PDF.')+'</p></div>'+
     '<div class="view"><main class="report"><table class="table" aria-label="Cronoprogramma commesse"><colgroup><col class="label-col"><col></colgroup><thead>'+
     '<tr><th colspan="2" class="headcell"><div class="report-head"><div><p class="report-title">Timeline commesse</p><h1 class="board-name">'+esc(name)+'</h1><p class="period">'+esc(period)+'</p><p class="filter">'+esc(scope)+'</p>'+(exclusions?'<p class="filter">'+esc(exclusions)+'</p>':'')+(options.demo?'<p class="demo-label">Anteprima · dati dimostrativi</p>':'')+'</div><div class="report-meta">'+esc(paper.size+' orizzontale')+'<br>'+esc(rows.length+' commesse · '+complete+' pianificate')+'<br>'+esc(scale)+'<br>'+esc('Stampa del '+C.showDay(now))+'</div></div></th></tr>'+
-    '<tr><th colspan="2">'+legend+'</th></tr><tr class="axis-row"><th class="job-header">Commessa / lista</th><th><div class="axis-track">'+ticksHTML(range,true,now)+'</div></th></tr></thead><tbody>'+bodyRows+'</tbody></table><p class="footnote">'+esc(footer)+'</p></main></div>'+
+    '<tr><th colspan="2">'+legend+'</th></tr><tr class="axis-row"><th class="job-header">Commessa / lista / membri</th><th><div class="axis-track">'+ticksHTML(range,true,now)+'</div></th></tr></thead><tbody>'+bodyRows+'</tbody></table><p class="footnote">'+esc(footer)+'</p></main></div>'+
     '<script>document.getElementById("printNow").addEventListener("click",function(){window.print()});<\/script></body></html>';
  }
  return {paperFor,periodFor,selectRows,scopeNote,rangeFor,documentFor,esc};
@@ -420,24 +511,32 @@ const TimelinePrint = (() => {
 <script>
 (() => {
  'use strict';
- const C=TimelineCore,W=TimelineWrite,$=id=>document.getElementById(id);
+ const C=TimelineCore,W=TimelineWrite,M=TimelineMembers,$=id=>document.getElementById(id);
  const params=new URLSearchParams(location.search),embedded=window.self!==window.top;
  const demoMode=!embedded||params.get('demo')==='1',connectorMode=!demoMode&&params.get('view')!=='timeline';
  const app=$('app'),dialog=$('editDialog');
  let client=null,oauth=null,authReady=false,authBusy=false,writeAllowed=true,configured=false;
  let board=null,rows=[],lists=[],fields={ids:[],errors:[]},loading=false,refreshPending=false,lastRange=null,lastWidth=0;
  let editing=null,saving=false,editorResult=null;
- const state={search:'',list:'',scale:'months',onlyComplete:false};
+ const state={search:'',list:'',scale:'months',onlyComplete:false,members:new Set()};
+ let memberRoster=new Map(),memberInputs=[];
  let printUrl=null,printDefaultsSet=false;
  const demoDefinitions=C.FIELDS.map((name,i)=>({id:'f'+i,name,type:'date'}));
  const demoLists=[{id:'a',name:'Commesse in corso'},{id:'b',name:'Da avviare'}];
+ const demoMembers=[
+   {id:'m1',fullName:'Mario Rossi',username:'mario.rossi'},
+   {id:'m2',fullName:'Luca Bianchi',username:'luca.bianchi'},
+   {id:'m3',fullName:'Anna Verdi',username:'anna.verdi'},
+   {id:'m4',fullName:'Giulia Neri',username:'giulia.neri'}
+ ];
+ const demoAssignment={'1':['m1','m3'],'2':['m2'],'3':['m1','m2'],'4':[],'5':['m3']};
  const demoCards=[
   ['1','Villa San Marco','a','2027-01-11','2027-02-20','2027-04-04',null,'2027-04-12','2027-08-31'],
   ['2','Residenza Belvedere','a','2027-02-01','2027-03-19','2027-05-01','2027-03-01','2027-05-10','2027-11-30'],
   ['3','Palazzo Aurora','b','2027-03-15','2027-05-01','2027-05-25','2027-06-01','2027-06-21','2027-10-25'],
   ['4','Studio Centro Storico','b','2027-02-15',null,null,null,null,'2027-07-15'],
   ['5','Ampliamento Officina','a','2027-01-25','2027-03-08','2027-03-08',null,'2027-04-16','2028-07-30']
- ].map(([id,name,idList,start,design,arrival,bid,site,due])=>({id,name,idList,start,due,customFieldItems:[design,arrival,bid,site].map((date,i)=>({idCustomField:'f'+i,value:{date}}))}));
+ ].map(([id,name,idList,start,design,arrival,bid,site,due])=>({id,name,idList,start,due,members:demoMembers.filter(m=>demoAssignment[id].includes(m.id)),customFieldItems:[design,arrival,bid,site].map((date,i)=>({idCustomField:'f'+i,value:{date}}))}));
  const scope=['read:board:trello','write:board:trello'];
  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
  function notice(id,message='',error=false){const n=$(id);n.textContent=message;n.classList.toggle('error',error);n.hidden=!message}
@@ -469,8 +568,12 @@ const TimelinePrint = (() => {
    if(!b||!Array.isArray(cs)||!Array.isArray(ls))throw new Error('Dati della bacheca non disponibili');
    board=b;lists=ls;fields=C.findFields(b.customFields);
    const ln=new Map(lists.map(l=>[String(l.id),String(l.name)]));
-   rows=cs.filter(c=>c&&!c.closed).map(c=>C.makeRow(c,fields,ln)).sort(C.sortRows);
-   $('boardName').textContent=String(b.name||'Bacheca Trello')+' · v2.2';
+   memberRoster=M.catalog(b,cs,memberRoster,state.members);
+   rows=cs.filter(c=>c&&!c.closed).map(c=>makeRow(c,ln)).sort(C.sortRows);
+   refreshMemberOptions();
+   const unknown=rows.filter(r=>!r.membersKnown).length;
+   notice('memberNotice',unknown?unknown+' '+(unknown===1?'commessa ha':'commesse hanno')+' dati dei membri non disponibili. Non vengono considerate senza membri assegnati. Prova Aggiorna dati.':'');
+   $('boardName').textContent=String(b.name||'Bacheca Trello')+' · v2.3';
    const sel=$('listFilter'),current=state.list;sel.replaceChildren(new Option('Tutte le liste',''));
    for(const l of lists)sel.add(new Option(String(l.name),String(l.id)));
    state.list=lists.some(l=>String(l.id)===current)?current:'';sel.value=state.list;
@@ -478,12 +581,12 @@ const TimelinePrint = (() => {
    initPrintDefaults();render();invalidatePrint();if(dialog.open)updateEditor();
  }
  async function load(){
-   if(demoMode){snapshot({id:'demo',name:'Commesse dimostrative',customFields:demoDefinitions},demoCards,demoLists);return}
+   if(demoMode){snapshot({id:'demo',name:'Commesse dimostrative',customFields:demoDefinitions,members:demoMembers},demoCards,demoLists);return}
    if(!client)return;
    if(saving||loading){refreshPending=true;return}
    loading=true;$('refresh').disabled=true;$('refresh').textContent='Aggiornamento…';
    try{
-     const [b,cs,ls]=await Promise.all([client.board('id','name','customFields'),client.cards('id','name','idList','start','due','closed','url','customFieldItems'),client.lists('id','name')]);
+     const [b,cs,ls]=await Promise.all([client.board('id','name','customFields','members'),client.cards('id','name','idList','start','due','closed','url','customFieldItems','members'),client.lists('id','name')]);
      snapshot(b,cs,ls);
    }catch{
      showNotice('Non è stato possibile leggere la bacheca. Riapri il Power-Up oppure riprova con Aggiorna dati. Gli eventuali dati già visualizzati non sono aggiornati.',true);
@@ -493,7 +596,27 @@ const TimelinePrint = (() => {
      if(refreshPending&&!saving){refreshPending=false;setTimeout(load,150)}
    }
  }
- function filteredRows(){const q=C.normalize(state.search);return rows.filter(r=>(!q||C.normalize(r.name).includes(q))&&(!state.list||r.listId===state.list)&&(!state.onlyComplete||r.segments.length))}
+ function makeRow(card,ln){return M.decorate(C.makeRow(card,fields,ln),card,memberRoster)}
+ function filteredRows(){const q=C.normalize(state.search);return rows.filter(r=>(!q||C.normalize(r.name).includes(q))&&(!state.list||r.listId===state.list)&&(!state.onlyComplete||r.segments.length)&&M.matches(r,state.members))}
+ function updateMemberSummary(){
+   const selected=M.selectionLabels(state.members,memberRoster);
+   const summary=selected.length===0?'Tutti i membri':selected.length===1?selected[0]:selected.length+' selezioni';
+   $('memberSummary').textContent=summary;$('memberSummary').title=selected.join(', ')||'Tutti i membri';
+   $('memberAll').setAttribute('aria-pressed',String(state.members.size===0));
+   for(const input of memberInputs)input.checked=state.members.has(input.value);
+ }
+ function memberChanged(){updateMemberSummary();render();invalidatePrint()}
+ function refreshMemberOptions(){
+   const options=$('memberOptions');options.replaceChildren();memberInputs=[];
+   const entries=[...memberRoster].map(([id,m])=>[id,m.label]);entries.push([M.NONE,M.UNASSIGNED]);
+   for(const [id,labelText] of entries){
+     const label=el('label','member-option'),input=el('input','member-choice');
+     input.type='checkbox';input.value=id;input.checked=state.members.has(id);
+     input.addEventListener('change',()=>{if(input.checked)state.members.add(id);else state.members.delete(id);memberChanged()});
+     label.append(input,el('span','member-name',labelText));options.append(label);memberInputs.push(input);
+   }
+   updateMemberSummary();
+ }
  const pct=(d,r)=>(d-r.start)/(r.end-r.start)*100;
  function cardLink(row){
    const n=el(row.url&&!demoMode?'a':'button','name',row.name);n.title=row.name+(row.url?' · apri la scheda originale':' · Modifica date');
@@ -520,13 +643,14 @@ const TimelinePrint = (() => {
    $('today').disabled=now<range.start||now>=range.end;$('today').title=$('today').disabled?'Oggi è fuori dall’intervallo mostrato':'Scorri al giorno di oggi';
    $('range').textContent=C.showDay(range.start)+' – '+C.showDay(range.end-1)+(range.scale!==state.scale?' · scala adattata all’estensione':'');
    const grid=$('grid');grid.replaceChildren();
-   const header=el('div','grid-row axis'),fixed=el('div','labels','Commessa / lista'),axis=el('div','track');
+   const header=el('div','grid-row axis'),fixed=el('div','labels','Commessa / lista / membri'),axis=el('div','track');
    axis.style.width=pixelWidth+'px';header.append(fixed,axis);fillTrack(axis,range,true,now);grid.append(header);
    if(!visible.length)grid.append(el('div','empty',rows.length?'Nessuna commessa corrisponde ai filtri.':'Non ci sono schede aperte nella bacheca.'));
    for(const row of visible){
      const wrap=el('div','grid-row'),name=el('div','labels'),track=el('div','track'),edit=el('button','edit','Modifica date');
      edit.type='button';edit.addEventListener('click',()=>openEditor(row));
-     name.append(cardLink(row),el('span','list',row.list),edit);track.style.width=pixelWidth+'px';wrap.append(name,track);fillTrack(track,range,false,now);
+     const assigned=el('span','assigned'+(row.memberIds.length?' has-members':''),row.memberLabel);assigned.title=row.memberLabel;
+     name.append(cardLink(row),el('span','list',row.list),assigned,edit);track.style.width=pixelWidth+'px';wrap.append(name,track);fillTrack(track,range,false,now);
      if(row.segments.length){
        for(const s of row.segments){
          if(s.end<=s.start)continue;
@@ -583,7 +707,7 @@ const TimelinePrint = (() => {
    const merged={...row.card,...remote};
    // REST returns only the dates during save verification. Keep the title, URL and list.
    const ln=new Map(lists.map(l=>[String(l.id),String(l.name)]));
-   rows=rows.map(r=>r.id===id?C.makeRow(merged,fields,ln):r).sort(C.sortRows);render();invalidatePrint();
+   rows=rows.map(r=>r.id===id?makeRow(merged,ln):r).sort(C.sortRows);render();invalidatePrint();
  }
  function makeRequest(accessToken){
    return async(method,path,body)=>{
@@ -668,7 +792,7 @@ const TimelinePrint = (() => {
    const listName=state.list?(lists.find(l=>String(l.id)===state.list)?.name||state.list):'';
    try{
      const html=TimelinePrint.documentFor(visible,{format:paper.size,boardName:board.name,scale:state.scale,
-       search:state.search,listName,onlyComplete:state.onlyComplete,demo:demoMode,period});
+       search:state.search,listName,memberNames:M.selectionLabels(state.members,memberRoster),onlyComplete:state.onlyComplete,demo:demoMode,period});
      if(printUrl)URL.revokeObjectURL(printUrl);
      printUrl=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
      const fallback=$('printDownload');fallback.href=printUrl;fallback.download='timeline-commesse-'+paper.size+(period?'-'+period.suffix:'')+'.html';
@@ -683,6 +807,9 @@ const TimelinePrint = (() => {
    }
  }
  function registerControls(){
+   $('memberAll').addEventListener('click',()=>{state.members.clear();memberChanged()});
+   $('memberFilter').addEventListener('keydown',e=>{if(e.key==='Escape'){$('memberFilter').open=false;$('memberFilter').querySelector('summary')?.focus();e.preventDefault()}});
+   document.addEventListener?.('pointerdown',e=>{const filter=$('memberFilter');if(filter.open&&!filter.contains(e.target))filter.open=false});
    $('search').addEventListener('input',e=>{state.search=e.target.value;render();invalidatePrint()});
    $('listFilter').addEventListener('change',e=>{state.list=e.target.value;render();invalidatePrint()});
    $('scale').addEventListener('change',e=>{state.scale=e.target.value;render();invalidatePrint()});
